@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Studio | AI Videos, Web Development & Video Editing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(24, 24, 27, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card:hover {
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+    .glass-nav {
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Ambient Background Lighting -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[750px] h-[380px] bg-indigo-600/15 rounded-full blur-[140px]"></div>
+    <div class="absolute top-[35%] -left-48 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[160px]"></div>
+    <div class="absolute top-[70%] -right-48 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[160px]"></div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="fixed top-0 w-full z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="text-2xl font-bold tracking-tight flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </span>
+        <span class="font-extrabold tracking-tight text-white">Nexus<span class="text-indigo-400">Studio</span></span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
+        <a href="#services" class="hover:text-white transition">Services</a>
+        <a href="#work" class="hover:text-white transition">Portfolio</a>
+        <a href="#pricing" class="hover:text-white transition">Packages</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+        <a href="#contact" class="px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shadow-lg shadow-indigo-600/25 flex items-center gap-2">
+          <i data-lucide="phone-call" class="w-4 h-4"></i>
+          <span>Book a Call</span>
+        </a>
+      </nav>
+
+      <!-- Mobile Hamburger Button -->
+      <button id="menu-btn" aria-label="Toggle navigation" class="md:hidden text-zinc-300 hover:text-white p-2">
+        <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobile-menu" class="hidden md:hidden px-6 pb-6 space-y-4 bg-zinc-950/95 border-b border-white/10 backdrop-blur-xl">
+      <a href="#services" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">Services</a>
+      <a href="#work" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">Portfolio</a>
+      <a href="#pricing" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">Packages</a>
+      <a href="#faq" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">FAQ</a>
+      <a href="#contact" class="mobile-link block w-full py-3 text-center rounded-xl bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+        <i data-lucide="phone-call" class="w-4 h-4"></i>
+        <span>Book a Call →</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- Hero Section -->
+    <section class="pt-36 sm:pt-44 pb-20 px-6 max-w-7xl mx-auto">
+      <div class="max-w-5xl mx-auto text-center relative z-10 mb-14">
+        <!-- Live Status Pill -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-xs font-medium text-sky-400 mb-6 border border-sky-400/20">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          Next-Gen Creative &amp; Digital Production
+          <span class="text-zinc-500">•</span>
+          <span class="text-emerald-400 font-semibold">Special Pricing Active</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
+          We Build High-Converting <span class="gradient-text">Websites</span> &amp; Scroll-Stopping <span class="gradient-text">AI Videos</span>
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+          From AI video packages (7 for $50 or 10 for $69) and bespoke web development to retention-first video editing from $75—studio-grade digital production under one roof.
+        </p>
+
+        <!-- Primary & Secondary CTAs -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#pricing" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-zinc-950 font-bold hover:bg-zinc-200 transition shadow-xl shadow-white/5 flex items-center justify-center gap-2 group">
+            <span>View Pricing Packages</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+          <a href="#work" class="w-full sm:w-auto px-8 py-4 rounded-full glass-card hover:bg-white/10 font-semibold transition flex items-center justify-center gap-2 border border-white/10">
+            <i data-lucide="play-circle" class="w-5 h-5 text-indigo-400"></i>
+            <span>View Showcase</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Interactive Preview Showcase Box -->
+      <div class="max-w-4xl mx-auto">
+        <div class="glass-card rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+          <!-- Window Header Bar -->
+          <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-zinc-900/70 flex-wrap gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2 text-xs font-mono text-zinc-400">nexus-pricing-engine.v2</span>
+            </div>
+
+            <!-- Tab Buttons -->
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-zinc-950 border border-white/5 text-xs font-medium">
+              <button id="hero-btn-ai" onclick="switchHero('ai')" class="hero-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition flex items-center gap-1.5">
+                <i data-lucide="bot" class="w-3.5 h-3.5"></i> AI Video ($50 / $69)
+              </button>
+              <button id="hero-btn-web" onclick="switchHero('web')" class="hero-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white transition flex items-center gap-1.5">
+                <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Web Dev ($99)
+              </button>
+              <button id="hero-btn-edit" onclick="switchHero('edit')" class="hero-btn px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white transition flex items-center gap-1.5">
+                <i data-lucide="film" class="w-3.5 h-3.5"></i> Video Editing ($75+)
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 1: AI Video Showcase -->
+          <div id="hero-panel-ai" class="p-6 sm:p-8">
+            <div class="grid md:grid-cols-2 gap-6 items-center">
+              <div class="space-y-4">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-sky-500/10 text-sky-400 text-xs font-mono">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i> AI Video Packs: 7 in $50 • 10 in $69
+                </div>
+                <h3 class="text-xl font-bold">Generative 4K Commercials &amp; Avatars</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed">
+                  Studio-grade AI videos with custom avatar actors, neural voiceovers, and photorealistic generative b-roll at an unbeatable rate of 7 videos for $50 or 10 videos for $69.
+                </p>
+                <div class="p-3 rounded-xl bg-zinc-950 border border-white/10 font-mono text-xs text-sky-300">
+                  <span class="text-zinc-500">&gt;</span> render package: "7 Commercials ($50) | 10 Commercials ($69) - 4K 60FPS"
+                </div>
+              </div>
+
+              <!-- Simulated Player Mockup -->
+              <div class="h-52 rounded-xl bg-gradient-to-br from-sky-950 via-zinc-900 to-indigo-950 border border-white/10 flex flex-col justify-between p-4 relative overflow-hidden group">
+                <div class="flex justify-between items-center text-xs font-mono text-zinc-400">
+                  <span class="text-sky-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> 4K PREVIEW
+                  </span>
+                  <span id="hero-timecode" class="text-zinc-400">00:15 / 00:30</span>
+                </div>
+
+                <!-- Play / Pause Center Trigger -->
+                <div class="w-14 h-14 mx-auto rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white cursor-pointer hover:scale-110 hover:bg-indigo-600 transition shadow-lg" onclick="togglePlayDemo()">
+                  <i data-lucide="play" id="hero-play-icon" class="w-6 h-6 ml-0.5"></i>
+                </div>
+
+                <!-- Interactive Progress Scrubber -->
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px] font-mono text-zinc-400">
+                    <span id="hero-play-status">Click to test playback</span>
+                    <span class="text-emerald-400">Rendered: 100%</span>
+                  </div>
+                  <div class="w-full bg-zinc-800 h-2 rounded-full overflow-hidden cursor-pointer">
+                    <div id="hero-progress" class="bg-gradient-to-r from-sky-400 to-indigo-500 h-full w-1/2 transition-all duration-200"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Web Dev Showcase -->
+          <div id="hero-panel-web" class="hidden p-6 sm:p-8">
+            <div class="grid md:grid-cols-2 gap-6 items-center">
+              <div class="space-y-4">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-indigo-500/10 text-indigo-400 text-xs font-mono">
+                  <i data-lucide="cpu" class="w-3 h-3"></i> Professional Web Development • $99
+                </div>
+                <h3 class="text-xl font-bold">Sub-Second Modern Web Application</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed">
+                  Single complete professional web package. Mobile-first, glassmorphic UI, responsive layouts, automated contact forms, and 100/100 Lighthouse performance.
+                </p>
+                <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                  <div class="p-2.5 rounded-lg bg-zinc-950 border border-emerald-500/20">
+                    <div class="text-emerald-400 font-bold text-lg">100</div>
+                    <div class="text-[10px] text-zinc-400">PERFORMANCE</div>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-zinc-950 border border-emerald-500/20">
+                    <div class="text-emerald-400 font-bold text-lg">100</div>
+                    <div class="text-[10px] text-zinc-400">SEO &amp; SPEED</div>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-zinc-950 border border-emerald-500/20">
+                    <div class="text-emerald-400 font-bold text-lg">&lt;0.35s</div>
+                    <div class="text-[10px] text-zinc-400">LCP SPEED</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Browser Window Mockup -->
+              <div class="p-4 rounded-xl bg-zinc-950 border border-white/10 space-y-3 font-mono text-xs">
+                <div class="flex items-center justify-between pb-2 border-b border-white/10 text-zinc-400">
+                  <div class="flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i>
+                    <span>https://yourbrand.com</span>
+                  </div>
+                  <span class="text-emerald-400">Edge SSR (0.04s TTFB)</span>
+                </div>
+                <div class="p-4 rounded-lg bg-zinc-900 border border-white/5 space-y-3">
+                  <div class="flex justify-between items-center">
+                    <div class="h-3 w-28 bg-indigo-500/40 rounded"></div>
+                    <div class="h-3 w-16 bg-zinc-700 rounded-full"></div>
+                  </div>
+                  <div class="h-2 w-48 bg-zinc-700 rounded"></div>
+                  <div class="h-10 rounded-lg bg-gradient-to-r from-sky-500/20 to-indigo-500/20 border border-indigo-500/30 flex items-center justify-between px-3 text-indigo-300 font-bold text-xs">
+                    <span>Professional Modern Web Application</span>
+                    <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Video Editing Showcase -->
+          <div id="hero-panel-edit" class="hidden p-6 sm:p-8">
+            <div class="grid md:grid-cols-2 gap-6 items-center">
+              <div class="space-y-4">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-purple-500/10 text-purple-400 text-xs font-mono">
+                  <i data-lucide="activity" class="w-3 h-3"></i> Video Editing: $75 • $90 • $120
+                </div>
+                <h3 class="text-xl font-bold">Duration-Based Retention Editing</h3>
+                <p class="text-zinc-400 text-sm leading-relaxed">
+                  Tailored editing tiers for your exact video length: 2–10 mins ($75), 11–25 mins ($90), and 25–40 mins ($120). Engineered for maximum watch time.
+                </p>
+                <div class="p-3 rounded-xl bg-zinc-950 border border-purple-500/20 font-mono text-xs text-purple-300 flex items-center gap-2">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-purple-400"></i>
+                  <span>Retention Benchmark: +84% Average View Duration</span>
+                </div>
+              </div>
+
+              <!-- Premiere/FinalCut Timeline Mockup -->
+              <div class="p-4 rounded-xl bg-zinc-950 border border-white/10 space-y-2.5 font-mono text-xs">
+                <div class="text-zinc-400 pb-1.5 border-b border-white/10 flex justify-between items-center">
+                  <span class="flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 text-purple-400"></i>
+                    <span>TIMELINE_4K.prproj</span>
+                  </span>
+                  <span class="text-purple-400 font-bold">2-40 Min Pacing</span>
+                </div>
+                <div class="space-y-1.5 text-[10px]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-12 text-zinc-500">2-10m</span>
+                    <div class="flex-1 bg-purple-950/70 border border-purple-500/30 h-6 rounded px-2 flex items-center text-purple-300 justify-between">
+                      <span>Short YouTube / Reels Hook</span>
+                      <span class="text-emerald-400 font-bold">$75</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-12 text-zinc-500">11-25m</span>
+                    <div class="flex-1 bg-indigo-950/70 border border-indigo-500/30 h-6 rounded px-2 flex items-center text-indigo-300 justify-between">
+                      <span>Mid Documentary &amp; Deep Dive</span>
+                      <span class="text-emerald-400 font-bold">$90</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-12 text-zinc-500">25-40m</span>
+                    <div class="flex-1 bg-sky-950/70 border border-sky-500/30 h-6 rounded px-2 flex items-center text-sky-300 justify-between">
+                      <span>Long-Form Feature / Masterclass</span>
+                      <span class="text-emerald-400 font-bold">$120</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Proof Metrics Bar -->
+    <section class="py-12 border-y border-white/5 bg-zinc-950/40">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-white mb-1">50M+</div>
+            <div class="text-xs sm:text-sm text-zinc-400 font-medium">Organic Views Generated</div>
+          </div>
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-sky-400 mb-1">99.8%</div>
+            <div class="text-xs sm:text-sm text-zinc-400 font-medium">On-Time Delivery Rate</div>
+          </div>
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-indigo-400 mb-1">100/100</div>
+            <div class="text-xs sm:text-sm text-zinc-400 font-medium">Lighthouse Performance</div>
+          </div>
+          <div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-purple-400 mb-1">4.9/5.0</div>
+            <div class="text-xs sm:text-sm text-zinc-400 font-medium">Client Satisfaction Score</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Grid Section -->
+    <section id="services" class="py-24 px-6 max-w-7xl mx-auto scroll-mt-20">
+      <div class="text-center mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold mb-3">
+          Our Capabilities
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold mb-4">Core Creative Services</h2>
+        <p class="text-zinc-400 max-w-xl mx-auto">End-to-end digital execution tailored for creators, startups, and growing brands.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Service 1: AI Videos -->
+        <div class="glass-card rounded-2xl p-8 hover:border-sky-500/40 transition group flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-6">
+              <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center group-hover:scale-110 transition shadow-lg shadow-sky-500/10">
+                <i data-lucide="bot" class="w-6 h-6"></i>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 text-xs font-mono font-bold border border-sky-400/20">
+                7 in $50 • 10 in $69
+              </span>
+            </div>
+            <h3 class="text-xl font-bold mb-3 text-white">AI Video Production</h3>
+            <p class="text-zinc-400 text-sm leading-relaxed mb-6">
+              Studio-grade commercials, hyper-realistic AI spokespersons, generative storytelling, and multi-language lip-sync localization without expensive film crews.
+            </p>
+            <ul class="space-y-3 text-sm text-zinc-300 mb-8 border-t border-white/5 pt-6">
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span>Custom AI Brand Avatars &amp; Spokespersons</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span>Generative Cinematic B-Roll &amp; Unreal VFX</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span>Multi-Language Lip-Sync &amp; Neural Dubbing</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span>Commercial 4K Master Export &amp; Full IP Rights</span>
+              </li>
+            </ul>
+          </div>
+          <button onclick="scrollToPricingCategory('ai')" class="w-full py-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 font-semibold text-sm border border-sky-500/20 transition flex items-center justify-center gap-2">
+            <span>View AI Video Packages</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Service 2: Websites -->
+        <div class="glass-card rounded-2xl p-8 hover:border-indigo-500/40 transition group flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-6">
+              <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center group-hover:scale-110 transition shadow-lg shadow-indigo-500/10">
+                <i data-lucide="code-2" class="w-6 h-6"></i>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-mono font-bold border border-indigo-400/20">
+                Complete Web: $99
+              </span>
+            </div>
+            <h3 class="text-xl font-bold mb-3 text-white">Custom Web Development</h3>
+            <p class="text-zinc-400 text-sm leading-relaxed mb-6">
+              Lightning-fast, mobile-first websites engineered for SEO, visual storytelling, and maximum conversion—from landing pages to full web applications.
+            </p>
+            <ul class="space-y-3 text-sm text-zinc-300 mb-8 border-t border-white/5 pt-6">
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                <span>Building Professional High-Converting Web</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                <span>Modern Glassmorphism &amp; Responsive UI/UX</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                <span>Integrated Contact &amp; Inquiry Engines</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                <span>100/100 Lighthouse Speed &amp; Technical SEO</span>
+              </li>
+            </ul>
+          </div>
+          <button onclick="scrollToPricingCategory('web')" class="w-full py-3 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 font-semibold text-sm border border-indigo-500/20 transition flex items-center justify-center gap-2">
+            <span>View Web Package</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Service 3: Video Editing -->
+        <div class="glass-card rounded-2xl p-8 hover:border-purple-500/40 transition group flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-6">
+              <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center group-hover:scale-110 transition shadow-lg shadow-purple-500/10">
+                <i data-lucide="film" class="w-6 h-6"></i>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 text-xs font-mono font-bold border border-purple-400/20">
+                $75 • $90 • $120
+              </span>
+            </div>
+            <h3 class="text-xl font-bold mb-3 text-white">Professional Video Editing</h3>
+            <p class="text-zinc-400 text-sm leading-relaxed mb-6">
+              Retention-engineered editing for YouTube documentaries, Instagram Reels, TikToks, and brand promos with dynamic motion graphics and sound design.
+            </p>
+            <ul class="space-y-3 text-sm text-zinc-300 mb-8 border-t border-white/5 pt-6">
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                <span>2-10 Minutes Video Tier ($75)</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                <span>11-25 Minutes Video Tier ($90)</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                <span>25-40 Minutes Video Tier ($120)</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                <span>Kinetic Captions, Sound Design &amp; Grading</span>
+              </li>
+            </ul>
+          </div>
+          <button onclick="scrollToPricingCategory('edit')" class="w-full py-3 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 font-semibold text-sm border border-purple-500/20 transition flex items-center justify-center gap-2">
+            <span>View Video Editing Packages</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filterable Portfolio Section -->
+    <section id="work" class="py-24 px-6 bg-zinc-950/60 border-y border-white/5 scroll-mt-20">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 text-xs font-semibold mb-3">
+              Showcase &amp; Case Studies
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold mb-3">Featured Work</h2>
+            <p class="text-zinc-400">Filter by discipline to explore recent deliverables and performance metrics.</p>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-2" id="filter-buttons">
+            <button data-filter="all" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium bg-indigo-600 text-white transition">All</button>
+            <button data-filter="ai" class="filter-btn px-4 py-2 rounded-full text-sm font-medium glass-card text-zinc-300 hover:text-white transition">AI Videos</button>
+            <button data-filter="web" class="filter-btn px-4 py-2 rounded-full text-sm font-medium glass-card text-zinc-300 hover:text-white transition">Websites</button>
+            <button data-filter="edit" class="filter-btn px-4 py-2 rounded-full text-sm font-medium glass-card text-zinc-300 hover:text-white transition">Video Editing</button>
+          </div>
+        </div>
+
+        <!-- Portfolio Grid (6 Projects) -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="portfolio-grid">
+          <!-- Item 1: AI Video Luxury Fragrance -->
+          <div class="portfolio-item glass-card rounded-2xl overflow-hidden group cursor-pointer" data-category="ai" onclick="openModal(0)">
+            <div class="h-48 bg-gradient-to-br from-sky-950 via-zinc-900 to-indigo-950 flex items-center justify-center relative p-4 overflow-hidden">
+              <div class="absolute inset-0 bg-sky-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <i data-lucide="sparkles" class="w-12 h-12 text-sky-400/80 group-hover:scale-110 transition"></i>
+              <span class="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-sky-400 border border-white/10 font-mono">AI Video Pack</span>
+              <span class="absolute bottom-3 right-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-emerald-400 font-mono">4.8M Views</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg mb-1 group-hover:text-sky-400 transition text-white">Luxury Fragrance AI Commercial</h4>
+              <p class="text-zinc-400 text-sm mb-4 leading-relaxed">100% generative product visuals with custom AI voiceover and ambient soundscape.</p>
+              <div class="text-xs text-indigo-400 font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+                <span>Preview Case Study</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 2: AI Video NeoGen Biotech -->
+          <div class="portfolio-item glass-card rounded-2xl overflow-hidden group cursor-pointer" data-category="ai" onclick="openModal(1)">
+            <div class="h-48 bg-gradient-to-br from-indigo-950 via-zinc-900 to-sky-950 flex items-center justify-center relative p-4 overflow-hidden">
+              <div class="absolute inset-0 bg-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <i data-lucide="bot" class="w-12 h-12 text-indigo-400/80 group-hover:scale-110 transition"></i>
+              <span class="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-sky-400 border border-white/10 font-mono">AI Video Pack</span>
+              <span class="absolute bottom-3 right-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-emerald-400 font-mono">2.1M Views</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg mb-1 group-hover:text-sky-400 transition text-white">NeoGen Biotech Virtual Spokesperson</h4>
+              <p class="text-zinc-400 text-sm mb-4 leading-relaxed">Ultra-realistic brand avatar delivering product briefs in 8 localized languages.</p>
+              <div class="text-xs text-indigo-400 font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+                <span>Preview Case Study</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 3: Web Luxe Apparel -->
+          <div class="portfolio-item glass-card rounded-2xl overflow-hidden group cursor-pointer" data-category="web" onclick="openModal(2)">
+            <div class="h-48 bg-gradient-to-br from-indigo-900/60 via-zinc-900 to-zinc-950 flex items-center justify-center relative p-4 overflow-hidden">
+              <div class="absolute inset-0 bg-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <i data-lucide="layout" class="w-12 h-12 text-indigo-400/80 group-hover:scale-110 transition"></i>
+              <span class="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-indigo-400 border border-white/10 font-mono">Professional Web</span>
+              <span class="absolute bottom-3 right-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-emerald-400 font-mono">&lt;0.35s LCP</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg mb-1 group-hover:text-indigo-400 transition text-white">Modern Apparel E-Commerce Store</h4>
+              <p class="text-zinc-400 text-sm mb-4 leading-relaxed">Next.js 14 storefront with lookbook galleries, slide-over cart, and seamless checkout.</p>
+              <div class="text-xs text-indigo-400 font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+                <span>Preview Case Study</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 4: Web Apex SaaS -->
+          <div class="portfolio-item glass-card rounded-2xl overflow-hidden group cursor-pointer" data-category="web" onclick="openModal(3)">
+            <div class="h-48 bg-gradient-to-br from-sky-900/50 via-zinc-900 to-indigo-900/50 flex items-center justify-center relative p-4 overflow-hidden">
+              <div class="absolute inset-0 bg-sky-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <i data-lucide="terminal" class="w-12 h-12 text-sky-400/80 group-hover:scale-110 transition"></i>
+              <span class="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-indigo-400 border border-white/10 font-mono">Professional Web</span>
+              <span class="absolute bottom-3 right-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-emerald-400 font-mono">100/100 Perf</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg mb-1 group-hover:text-indigo-400 transition text-white">Apex AI Fintech Platform</h4>
+              <p class="text-zinc-400 text-sm mb-4 leading-relaxed">High-converting landing page with live interactive calculation widgets and pricing matrix.</p>
+              <div class="text-xs text-indigo-400 font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+                <span>Preview Case Study</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 5: Editing Cultural Documentary -->
+          <div class="portfolio-item glass-card rounded-2xl overflow-hidden group cursor-pointer" data-category="edit" onclick="openModal(4)">
+            <div class="h-48 bg-gradient-to-br from-purple-950 via-zinc-900 to-zinc-950 flex items-center justify-center relative p-4 overflow-hidden">
+              <div class="absolute inset-0 bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <i data-lucide="clapperboard" class="w-12 h-12 text-purple-400/80 group-hover:scale-110 transition"></i>
+              <span class="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-purple-400 border border-white/10 font-mono">11-25 Min Cut</span>
+              <span class="absolute bottom-3 right-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-emerald-400 font-mono">88% Retention</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg mb-1 group-hover:text-purple-400 transition text-white">Cultural YouTube Documentary</h4>
+              <p class="text-zinc-400 text-sm mb-4 leading-relaxed">Cinematic narrative pacing, custom 3D map animations, and 15 viral vertical cuts.</p>
+              <div class="text-xs text-indigo-400 font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+                <span>Preview Case Study</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 6: Editing Viral Reels -->
+          <div class="portfolio-item glass-card rounded-2xl overflow-hidden group cursor-pointer" data-category="edit" onclick="openModal(5)">
+            <div class="h-48 bg-gradient-to-br from-purple-900/60 via-zinc-900 to-indigo-950 flex items-center justify-center relative p-4 overflow-hidden">
+              <div class="absolute inset-0 bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <i data-lucide="flame" class="w-12 h-12 text-purple-400/80 group-hover:scale-110 transition"></i>
+              <span class="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-purple-400 border border-white/10 font-mono">2-10 Min Cut</span>
+              <span class="absolute bottom-3 right-3 text-xs px-2.5 py-1 rounded-md bg-black/70 text-emerald-400 font-mono">14M+ Reach</span>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg mb-1 group-hover:text-purple-400 transition text-white">Brand Social Growth Reels Pack</h4>
+              <p class="text-zinc-400 text-sm mb-4 leading-relaxed">Aggressive hook structuring, kinetic word-by-word subtitles, and tailored audio branding.</p>
+              <div class="text-xs text-indigo-400 font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
+                <span>Preview Case Study</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing / Packages Section -->
+    <section id="pricing" class="py-24 px-6 max-w-7xl mx-auto scroll-mt-20">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold mb-3">
+          Transparent Service Rates
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold mb-3 text-white">Tailored Service Packages</h2>
+        <p class="text-zinc-400 text-sm sm:text-base mb-8">
+          Clear, upfront pricing across our 3 core verticals: AI Video bundles, Professional Web Development, and Duration-based Video Editing.
+        </p>
+
+        <!-- Service Category Selector Tabs -->
+        <div class="inline-flex items-center p-1.5 rounded-2xl bg-zinc-900 border border-white/10 text-xs font-semibold flex-wrap justify-center gap-1">
+          <button id="pkg-tab-all" onclick="filterPricingCategory('all')" class="pkg-category-btn px-4 py-2 rounded-xl bg-indigo-600 text-white transition">
+            All Packages
+          </button>
+          <button id="pkg-tab-ai" onclick="filterPricingCategory('ai')" class="pkg-category-btn px-4 py-2 rounded-xl text-zinc-400 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+            <span>AI Videos</span>
+          </button>
+          <button id="pkg-tab-web" onclick="filterPricingCategory('web')" class="pkg-category-btn px-4 py-2 rounded-xl text-zinc-400 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+            <span>Professional Web</span>
+          </button>
+          <button id="pkg-tab-edit" onclick="filterPricingCategory('edit')" class="pkg-category-btn px-4 py-2 rounded-xl text-zinc-400 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="film" class="w-3.5 h-3.5"></i>
+            <span>Video Editing</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category 1: AI Video Packages -->
+      <div id="pricing-group-ai" class="mb-16">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">AI Video Production Packages</h3>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-400/20 font-mono">2 Packages Available</span>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 items-stretch">
+          <!-- AI Package 1: 7 Videos in $50 -->
+          <div class="glass-card rounded-2xl p-8 flex flex-col justify-between border border-white/10 hover:border-sky-500/40 transition group">
+            <div>
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-xs font-mono text-sky-400 uppercase tracking-wider">AI VIDEO STARTER</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-xs font-mono">$7.14 / video</span>
+              </div>
+              <h4 class="text-2xl font-bold text-white mb-2">7 AI Videos</h4>
+              <p class="text-zinc-400 text-sm mb-6 leading-relaxed">Essential commercial AI video package for creators, product launches, and social ads.</p>
+              <div class="flex items-baseline gap-1 mb-6">
+                <span class="text-4xl font-extrabold text-white">$50</span>
+                <span class="text-zinc-400 text-sm">/ total package</span>
+              </div>
+              <ul class="space-y-3 text-sm text-zinc-300 border-t border-white/5 pt-6 mb-8">
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                  <span class="font-semibold text-white">7 Full HD/4K Generative AI Commercials</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                  <span>Custom AI Brand Avatar &amp; Virtual Spokesperson</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                  <span>Generative Cinematic B-Roll &amp; Visual FX</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                  <span>Neural Voiceover &amp; Lip-Sync Dubbing</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                  <span>48-Hour Rapid Delivery &amp; Full IP Rights</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="selectPackageAndScroll('7 AI Videos in $50')" class="w-full py-3.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 font-semibold text-sm border border-sky-500/20 transition flex items-center justify-center gap-2">
+              <span>Book 7 AI Videos • $50</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- AI Package 2: 10 Videos in $69 (Best Value) -->
+          <div class="glass-card rounded-2xl p-8 flex flex-col justify-between border-2 border-sky-500/80 relative shadow-2xl shadow-sky-500/10 transition group">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-sky-400 to-indigo-600 text-white text-[11px] font-bold uppercase tracking-wider shadow-lg">
+              Best Value AI Pack
+            </div>
+            <div>
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-xs font-mono text-sky-400 uppercase tracking-wider">AI VIDEO SCALE</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-xs font-mono font-bold">$6.90 / video</span>
+              </div>
+              <h4 class="text-2xl font-bold text-white mb-2">10 AI Videos</h4>
+              <p class="text-zinc-400 text-sm mb-6 leading-relaxed">High-volume generative commercial bundle designed for ad testing, Reels, and multi-angle campaigns.</p>
+              <div class="flex items-baseline gap-1 mb-6">
+                <span class="text-4xl font-extrabold gradient-text">$69</span>
+                <span class="text-zinc-400 text-sm">/ total package</span>
+              </div>
+              <ul class="space-y-3 text-sm text-zinc-300 border-t border-white/5 pt-6 mb-8">
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span class="font-semibold text-white">10 Studio-Grade 4K AI Commercials</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span class="font-semibold text-white">Multi-Language Localization (Up to 3 Languages)</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Multiple AI Character &amp; Scene Variations</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Custom Sound Design, SFX &amp; Foley Mix</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Priority 24-48h Delivery &amp; Unrestricted Commercial License</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="selectPackageAndScroll('10 AI Videos in $69')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+              <span>Book 10 AI Videos • $69</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category 2: Web Development Package -->
+      <div id="pricing-group-web" class="mb-16">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">Web Development Package</h3>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-400/20 font-mono">1 Complete Package</span>
+        </div>
+
+        <div class="glass-card rounded-2xl p-8 sm:p-10 border-2 border-indigo-500 relative shadow-2xl shadow-indigo-500/15">
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-indigo-500/20 text-indigo-400 text-xs font-mono font-bold">
+                COMPLETE WEB SOLUTION
+              </div>
+              <h4 class="text-3xl font-extrabold text-white">Building Professional Website</h4>
+              <p class="text-zinc-400 text-sm leading-relaxed">
+                A turnkey, modern, high-converting professional website tailored to your brand. Engineered with modern responsive UI/UX, sub-second edge loading, SEO optimization, and instant inquiry capture.
+              </p>
+              <div class="grid sm:grid-cols-2 gap-3 text-sm text-zinc-300 pt-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Custom UI/UX &amp; Glassmorphism</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Mobile-First Responsive Across All Devices</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>100/100 Lighthouse Performance</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Interactive Forms &amp; Lead Capture</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Technical SEO &amp; Fast Edge Deployment</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Full Source Code &amp; Domain Connection</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col justify-between p-6 rounded-2xl bg-zinc-950/80 border border-white/10 text-center space-y-6">
+              <div>
+                <span class="text-xs font-mono text-zinc-400 uppercase tracking-wider block mb-1">ALL-INCLUSIVE RATE</span>
+                <div class="text-5xl font-extrabold text-white mb-2">$99<span class="text-sm font-normal text-zinc-400"> / website</span></div>
+                <p class="text-xs text-zinc-400">Complete execution from design and coding to final live deployment.</p>
+              </div>
+              <button onclick="selectPackageAndScroll('Building Professional Website ($99)')" class="w-full py-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+                <span>Start Professional Web Project • $99</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category 3: Video Editing Packages -->
+      <div id="pricing-group-edit">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
+            <i data-lucide="film" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white">Video Editing Packages</h3>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-400/20 font-mono">3 Duration-Based Tiers</span>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 items-stretch">
+          <!-- Edit Package 1: 2-10 Minutes in $75 -->
+          <div class="glass-card rounded-2xl p-8 flex flex-col justify-between border border-white/10 hover:border-purple-500/40 transition group">
+            <div>
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-xs font-mono text-purple-400 uppercase tracking-wider">TIER 1 / SHORT-FORM</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-purple-500/10 text-purple-300 text-xs font-mono">2-10 Mins</span>
+              </div>
+              <h4 class="text-2xl font-bold text-white mb-2">2–10 Minutes Video</h4>
+              <p class="text-zinc-400 text-sm mb-6 leading-relaxed">Ideal for high-retention YouTube shorts, Reels, TikToks, and fast-paced commercial promos.</p>
+              <div class="flex items-baseline gap-1 mb-6">
+                <span class="text-4xl font-extrabold text-white">$75</span>
+                <span class="text-zinc-400 text-sm">/ video</span>
+              </div>
+              <ul class="space-y-3 text-sm text-zinc-300 border-t border-white/5 pt-6 mb-8">
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Up to 10 Minutes Final Runtime</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Retention-Engineered Hook &amp; Quick Cuts</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Kinetic Animated Captions &amp; Subtitles</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Dynamic Sound Effects (SFX) &amp; Foley</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Studio Color Grading &amp; 24-48h Delivery</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="selectPackageAndScroll('Video Editing: 2-10 Minutes ($75)')" class="w-full py-3.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 font-semibold text-sm border border-purple-500/20 transition flex items-center justify-center gap-2">
+              <span>Select 2-10 Mins • $75</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Edit Package 2: 11-25 Minutes in $90 (Most Popular) -->
+          <div class="glass-card rounded-2xl p-8 flex flex-col justify-between border-2 border-purple-500 relative shadow-2xl shadow-purple-500/15 group">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-[11px] font-bold uppercase tracking-wider shadow-lg">
+              Most Popular
+            </div>
+            <div>
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-xs font-mono text-purple-400 uppercase tracking-wider">TIER 2 / MID-LENGTH</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-xs font-mono font-bold">11-25 Mins</span>
+              </div>
+              <h4 class="text-2xl font-bold text-white mb-2">11–25 Minutes Video</h4>
+              <p class="text-zinc-400 text-sm mb-6 leading-relaxed">Perfect for YouTube documentaries, video podcasts, explainers, and in-depth reviews.</p>
+              <div class="flex items-baseline gap-1 mb-6">
+                <span class="text-4xl font-extrabold text-white">$90</span>
+                <span class="text-zinc-400 text-sm">/ video</span>
+              </div>
+              <ul class="space-y-3 text-sm text-zinc-300 border-t border-white/5 pt-6 mb-8">
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span class="font-semibold text-white">11 to 25 Minutes Final Runtime</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Documentary Narrative Pacing &amp; Flow</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Custom Motion Graphics &amp; 3D Map Animations</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>Multi-Track Foley Audio &amp; Music Ducking</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <span>ACES / Rec.709 Cinematic Color Grading</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="selectPackageAndScroll('Video Editing: 11-25 Minutes ($90)')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+              <span>Select 11-25 Mins • $90</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Edit Package 3: 25-40 Minutes in $120 -->
+          <div class="glass-card rounded-2xl p-8 flex flex-col justify-between border border-white/10 hover:border-purple-500/40 transition group">
+            <div>
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-xs font-mono text-purple-400 uppercase tracking-wider">TIER 3 / LONG-FORM</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-purple-500/10 text-purple-300 text-xs font-mono">25-40 Mins</span>
+              </div>
+              <h4 class="text-2xl font-bold text-white mb-2">25–40 Minutes Video</h4>
+              <p class="text-zinc-400 text-sm mb-6 leading-relaxed">Full masterclass, extensive docu-series, webinar, and deep research essays.</p>
+              <div class="flex items-baseline gap-1 mb-6">
+                <span class="text-4xl font-extrabold text-white">$120</span>
+                <span class="text-zinc-400 text-sm">/ video</span>
+              </div>
+              <ul class="space-y-3 text-sm text-zinc-300 border-t border-white/5 pt-6 mb-8">
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>25 to 40 Minutes Extended Runtime</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Full Chapter Markers &amp; Story Structuring</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Extensive B-Roll Research &amp; Archival Integration</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>Complete Studio Audio Mastering &amp; EQ</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>2 Comprehensive Rounds of Revisions</span>
+                </li>
+              </ul>
+            </div>
+            <button onclick="selectPackageAndScroll('Video Editing: 25-40 Minutes ($120)')" class="w-full py-3.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 font-semibold text-sm border border-purple-500/20 transition flex items-center justify-center gap-2">
+              <span>Select 25-40 Mins • $120</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion Section -->
+    <section id="faq" class="py-20 px-6 max-w-3xl mx-auto scroll-mt-20">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold mb-2 text-white">Frequently Asked Questions</h2>
+        <p class="text-zinc-400 text-sm">Common questions regarding our package deliverables and workflows.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="glass-card rounded-xl p-5 cursor-pointer transition hover:border-white/20" onclick="toggleFaq(this)">
+          <div class="flex justify-between items-center font-semibold text-sm text-white">
+            <span>What do I receive with the AI Video packages (7 for $50 or 10 for $69)?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform"></i>
+          </div>
+          <p class="faq-ans hidden text-xs sm:text-sm text-zinc-400 mt-3 pt-3 border-t border-white/5 leading-relaxed">
+            You receive 7 (or 10) finished, commercial-grade 4K AI videos with custom avatars, cinematic generative b-roll, neural voiceover, and full commercial usage rights. Perfect for social media ad testing, product launches, or brand storytelling.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-xl p-5 cursor-pointer transition hover:border-white/20" onclick="toggleFaq(this)">
+          <div class="flex justify-between items-center font-semibold text-sm text-white">
+            <span>What is included in the Professional Web Development package ($99)?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform"></i>
+          </div>
+          <p class="faq-ans hidden text-xs sm:text-sm text-zinc-400 mt-3 pt-3 border-t border-white/5 leading-relaxed">
+            Everything needed to launch a high-converting online presence: custom modern UI/UX design, mobile responsiveness, fast edge loading, working contact/inquiry forms, technical SEO, and complete source code ownership.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-xl p-5 cursor-pointer transition hover:border-white/20" onclick="toggleFaq(this)">
+          <div class="flex justify-between items-center font-semibold text-sm text-white">
+            <span>How does the Video Editing duration pricing work ($75 / $90 / $120)?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform"></i>
+          </div>
+          <p class="faq-ans hidden text-xs sm:text-sm text-zinc-400 mt-3 pt-3 border-t border-white/5 leading-relaxed">
+            Our pricing is strictly based on the final export length: 2 to 10 minutes is $75, 11 to 25 minutes is $90, and 25 to 40 minutes is $120. All tiers include narrative pacing, sound design, color grading, motion graphics, and subtitles.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-xl p-5 cursor-pointer transition hover:border-white/20" onclick="toggleFaq(this)">
+          <div class="flex justify-between items-center font-semibold text-sm text-white">
+            <span>How do I send you files and how fast is turnaround?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform"></i>
+          </div>
+          <p class="faq-ans hidden text-xs sm:text-sm text-zinc-400 mt-3 pt-3 border-t border-white/5 leading-relaxed">
+            You can share raw assets via Google Drive, Dropbox, or WeTransfer. Standard turnaround is 24 to 48 hours for short-form edits and AI videos, and 3 to 5 days for full web development.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Working Contact / Inquiry Form -->
+    <section id="contact" class="py-24 px-6 max-w-3xl mx-auto scroll-mt-20">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-2xl">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center mb-8 relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold mb-3">
+            Fast Response Within 24 Hours
+          </div>
+          <h2 class="text-3xl font-bold mb-2 text-white">Start Your Project Today</h2>
+          <p class="text-zinc-400 text-sm">Select your desired package and tell us about your brand goals.</p>
+        </div>
+
+        <!-- Form Element -->
+        <form id="inquiry-form" class="space-y-6 relative z-10">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-zinc-400 mb-2">Your Name *</label>
+              <input type="text" id="form-name" required placeholder="Alex Morgan" class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-400 mb-2">Email or WhatsApp *</label>
+              <input type="text" id="form-contact" required placeholder="alex@brand.com or +1 (555)..." class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white transition" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-2">Selected Package / Service</label>
+            <select id="form-package-select" class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-zinc-300">
+              <optgroup label="AI Video Production">
+                <option value="7 AI Videos in $50" selected>7 AI Videos in $50</option>
+                <option value="10 AI Videos in $69">10 AI Videos in $69 (Best Value)</option>
+              </optgroup>
+              <optgroup label="Web Development">
+                <option value="Building Professional Website ($99)">Building Professional Website ($99)</option>
+              </optgroup>
+              <optgroup label="Video Editing">
+                <option value="Video Editing: 2-10 Minutes ($75)">Video Editing: 2-10 Minutes ($75)</option>
+                <option value="Video Editing: 11-25 Minutes ($90)">Video Editing: 11-25 Minutes ($90)</option>
+                <option value="Video Editing: 25-40 Minutes ($120)">Video Editing: 25-40 Minutes ($120)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-2">Project Brief &amp; Requirements *</label>
+            <textarea id="form-details" rows="4" required placeholder="Tell us about your brand, scripts, footage links, or timeline expectations..." class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white resize-none transition"></textarea>
+          </div>
+
+          <button type="submit" id="submit-btn" class="w-full py-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 font-bold text-white transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+            <span>Send Project Inquiry</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Instant Confirmation State -->
+        <div id="form-status" class="hidden text-center py-8 space-y-4 relative z-10">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-white">Inquiry Received Successfully!</h3>
+          <p class="text-zinc-300 text-sm max-w-md mx-auto leading-relaxed">
+            Thank you, <span id="confirm-name-txt" class="font-semibold text-white"></span>! We have queued your request for <span id="confirm-pkg-txt" class="text-sky-400 font-semibold"></span>. Our production team will follow up via <span id="confirm-email-txt" class="text-indigo-400 font-semibold"></span> within 24 hours.
+          </p>
+          <div class="pt-2">
+            <button onclick="resetForm()" class="px-6 py-2.5 rounded-full bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white transition border border-white/10">
+              Submit Another Inquiry
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive Project Preview Modal -->
+  <div id="modal-container" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-opacity" onclick="handleModalBackdropClick(event)">
+    <div class="glass-card rounded-2xl max-w-2xl w-full border border-white/15 overflow-hidden shadow-2xl relative p-6 sm:p-8 space-y-4" onclick="event.stopPropagation()">
+      <!-- Close Button -->
+      <button onclick="closeModal()" aria-label="Close modal" class="absolute top-4 right-4 p-2 rounded-full bg-zinc-800/80 text-zinc-400 hover:text-white transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal Badge & Category -->
+      <div id="modal-badge-container"></div>
+
+      <!-- Title & Details -->
+      <h3 id="modal-title-txt" class="text-2xl font-bold text-white"></h3>
+      <p id="modal-desc-txt" class="text-zinc-300 text-sm leading-relaxed"></p>
+
+      <!-- Simulated Showcase Media Screen -->
+      <div id="modal-media-screen" class="h-44 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-950 border border-white/10 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <div class="w-12 h-12 rounded-full bg-indigo-600/30 border border-indigo-500/50 flex items-center justify-center text-indigo-400 mb-2">
+          <i data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+        </div>
+        <div class="text-xs text-zinc-400 font-mono" id="modal-media-tag">Interactive Preview Deliverable</div>
+      </div>
+
+      <!-- Measured Impact Stats -->
+      <div class="p-3.5 rounded-xl bg-zinc-900/90 border border-white/5 text-xs text-emerald-400 font-mono" id="modal-stat-txt"></div>
+
+      <!-- Action Buttons -->
+      <div class="pt-2 flex flex-col sm:flex-row justify-end gap-3">
+        <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white transition">
+          Close Preview
+        </button>
+        <button onclick="inquireFromModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20">
+          <span>Inquire About This Service</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-12 border-t border-white/5 bg-zinc-950 text-zinc-500 text-xs">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-indigo-600/40 flex items-center justify-center text-indigo-400 font-bold">N</span>
+        <span class="text-zinc-300 font-semibold">Nexus Studio</span>
+        <span>• AI Videos (7 in $50 / 10 in $69) • Professional Web ($99) • Video Editing ($75+)</span>
+      </div>
+      <div>
+        © 2026 Nexus Studio. All deliverables include commercial licensing &amp; rapid turnaround.
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Mobile Menu Toggle
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      if (isHidden) {
+        menuIcon.setAttribute('data-lucide', 'menu');
+      } else {
+        menuIcon.setAttribute('data-lucide', 'x');
+      }
+      lucide.createIcons();
+    });
+
+    // Auto-close mobile drawer when any link is clicked
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuIcon.setAttribute('data-lucide', 'menu');
+        lucide.createIcons();
+      });
+    });
+
+    // Hero Tab Switcher
+    function switchHero(type) {
+      document.querySelectorAll('.hero-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        btn.classList.add('text-zinc-400');
+      });
+      document.getElementById('hero-panel-ai').classList.add('hidden');
+      document.getElementById('hero-panel-web').classList.add('hidden');
+      document.getElementById('hero-panel-edit').classList.add('hidden');
+
+      document.getElementById('hero-panel-' + type).classList.remove('hidden');
+      document.getElementById('hero-btn-' + type).classList.add('bg-indigo-600', 'text-white');
+      document.getElementById('hero-btn-' + type).classList.remove('text-zinc-400');
+      lucide.createIcons();
+    }
+
+    // Hero Interactive Player Demo
+    let isPlaying = false;
+    let playInterval = null;
+    let progressVal = 50;
+
+    function togglePlayDemo() {
+      isPlaying = !isPlaying;
+      const icon = document.getElementById('hero-play-icon');
+      const bar = document.getElementById('hero-progress');
+      const statusText = document.getElementById('hero-play-status');
+      const timecode = document.getElementById('hero-timecode');
+
+      if (isPlaying) {
+        icon.setAttribute('data-lucide', 'pause');
+        statusText.innerText = 'Streaming 4K preview buffer...';
+        playInterval = setInterval(() => {
+          progressVal += 3;
+          if (progressVal > 100) progressVal = 0;
+          bar.style.width = progressVal + '%';
+          const currentSec = Math.floor((progressVal / 100) * 30);
+          timecode.innerText = `00:${currentSec < 10 ? '0' : ''}${currentSec} / 00:30`;
+        }, 150);
+      } else {
+        icon.setAttribute('data-lucide', 'play');
+        statusText.innerText = 'Playback paused (click to resume)';
+        clearInterval(playInterval);
+      }
+      lucide.createIcons();
+    }
+
+    // Filterable Portfolio
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const items = document.querySelectorAll('.portfolio-item');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white');
+          b.classList.add('glass-card', 'text-zinc-300');
+        });
+        btn.classList.add('bg-indigo-600', 'text-white');
+        btn.classList.remove('glass-card', 'text-zinc-300');
+
+        const filter = btn.getAttribute('data-filter');
+        items.forEach(item => {
+          if (filter === 'all' || item.getAttribute('data-category') === filter) {
+            item.classList.remove('hidden');
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // Portfolio Project Data for Modal
+    const modalProjects = [
+      {
+        title: "Luxury Fragrance AI Commercial",
+        badge: "AI Video Production (7 in $50 / 10 in $69)",
+        badgeColor: "bg-sky-500/20 text-sky-400 border-sky-400/30",
+        desc: "End-to-end generative 4K product commercial utilizing photorealistic fluid simulations, virtual models, and multi-language AI lip-syncing for international launch.",
+        stat: "✓ Results: 4.8M Views • 4.2x ROAS • Produced in 48 Hours with Zero Live Shoots",
+        mediaTag: "AI Diffusion Commercial • 4K 60FPS"
+      },
+      {
+        title: "NeoGen Biotech Virtual Spokesperson",
+        badge: "AI Video Production (7 in $50 / 10 in $69)",
+        badgeColor: "bg-sky-500/20 text-sky-400 border-sky-400/30",
+        desc: "Hyper-realistic synthetic brand ambassador built for medical device explainer videos with localized neural voiceovers across 8 global markets.",
+        stat: "✓ Results: 2.1M B2B Impressions • 73% Explainer Completion Rate",
+        mediaTag: "Synthetic Avatar & Neural Audio Model"
+      },
+      {
+        title: "Modern Apparel E-Commerce Store",
+        badge: "Building Professional Website ($99)",
+        badgeColor: "bg-indigo-500/20 text-indigo-400 border-indigo-400/30",
+        desc: "Bespoke Next.js 14 web application featuring dynamic lookbooks, slide-over cart drawer, and sub-second page transitions optimized for high-volume conversion.",
+        stat: "✓ Results: 0.35s LCP • 100/100 Lighthouse Performance • +32% Cart Conversion",
+        mediaTag: "Next.js 14 / Tailwind / Edge SSR"
+      },
+      {
+        title: "Apex AI Fintech Platform",
+        badge: "Building Professional Website ($99)",
+        badgeColor: "bg-indigo-500/20 text-indigo-400 border-indigo-400/30",
+        desc: "High-converting SaaS marketing website featuring real-time interactive valuation calculators, interactive glassmorphic UI, and automated demo scheduling.",
+        stat: "✓ Results: 2.8x Demo Signups • 99.99% Uptime with Edge Caching",
+        mediaTag: "React Full-Stack / Stripe Billing / Micro-interactions"
+      },
+      {
+        title: "Cultural YouTube Documentary",
+        badge: "Video Editing: 11-25 Minutes ($90)",
+        badgeColor: "bg-purple-500/20 text-purple-400 border-purple-400/30",
+        desc: "Long-form YouTube documentary cut with custom 3D map animations, multi-track Foley sound design, and viral vertical cuts for TikTok and Reels.",
+        stat: "✓ Results: 88% Average View Duration • +350,000 Organic Subscribers Gained",
+        mediaTag: "Premiere / After Effects / ACES Color Grading"
+      },
+      {
+        title: "Brand Social Growth Reels Pack",
+        badge: "Video Editing: 2-10 Minutes ($75)",
+        badgeColor: "bg-purple-500/20 text-purple-400 border-purple-400/30",
+        desc: "High-volume short-form retention sprint engineered for high watch times, kinetic motion typography, aggressive 1.5s hook cuts, and audio trend integration.",
+        stat: "✓ Results: 14M+ Total Reach • 6.4x Follower Growth Across Instagram & TikTok",
+        mediaTag: "Retention Editing / Sound Design / 9:16 Vertical"
+      }
+    ];
+
+    let currentModalIdx = 0;
+
+    function openModal(idx) {
+      currentModalIdx = idx;
+      const data = modalProjects[idx];
+      document.getElementById('modal-title-txt').innerText = data.title;
+      document.getElementById('modal-badge-container').innerHTML = `<span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold border ${data.badgeColor}">${data.badge}</span>`;
+      document.getElementById('modal-desc-txt').innerText = data.desc;
+      document.getElementById('modal-stat-txt').innerText = data.stat;
+      document.getElementById('modal-media-tag').innerText = data.mediaTag;
+      document.getElementById('modal-container').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-container').classList.add('hidden');
+    }
+
+    function handleModalBackdropClick(e) {
+      if (e.target.id === 'modal-container') {
+        closeModal();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function inquireFromModal() {
+      closeModal();
+      const proj = modalProjects[currentModalIdx];
+      const sel = document.getElementById('form-package-select');
+
+      if (proj.badge.includes('7 in $50')) sel.value = "7 AI Videos in $50";
+      else if (proj.badge.includes('10 in $69')) sel.value = "10 AI Videos in $69";
+      else if (proj.badge.includes('Website')) sel.value = "Building Professional Website ($99)";
+      else if (proj.badge.includes('2-10')) sel.value = "Video Editing: 2-10 Minutes ($75)";
+      else if (proj.badge.includes('11-25')) sel.value = "Video Editing: 11-25 Minutes ($90)";
+
+      document.getElementById('form-details').value = `Hi Nexus Studio team, I reviewed your "${proj.title}" case study and would like to order this package for our brand.`;
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('form-name').focus();
+    }
+
+    // Pricing Filter Tabs
+    function filterPricingCategory(cat) {
+      document.querySelectorAll('.pkg-category-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        btn.classList.add('text-zinc-400');
+      });
+      document.getElementById('pkg-tab-' + cat).classList.add('bg-indigo-600', 'text-white');
+      document.getElementById('pkg-tab-' + cat).classList.remove('text-zinc-400');
+
+      const grpAi = document.getElementById('pricing-group-ai');
+      const grpWeb = document.getElementById('pricing-group-web');
+      const grpEdit = document.getElementById('pricing-group-edit');
+
+      if (cat === 'all') {
+        grpAi.classList.remove('hidden');
+        grpWeb.classList.remove('hidden');
+        grpEdit.classList.remove('hidden');
+      } else if (cat === 'ai') {
+        grpAi.classList.remove('hidden');
+        grpWeb.classList.add('hidden');
+        grpEdit.classList.add('hidden');
+      } else if (cat === 'web') {
+        grpAi.classList.add('hidden');
+        grpWeb.classList.remove('hidden');
+        grpEdit.classList.add('hidden');
+      } else if (cat === 'edit') {
+        grpAi.classList.add('hidden');
+        grpWeb.classList.add('hidden');
+        grpEdit.classList.remove('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function scrollToPricingCategory(cat) {
+      filterPricingCategory(cat);
+      document.getElementById('pricing').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function selectPackageAndScroll(pkgName) {
+      const sel = document.getElementById('form-package-select');
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === pkgName) {
+          sel.selectedIndex = i;
+          break;
+        }
+      }
+      document.getElementById('form-details').value = `Hi Nexus Studio team, I'd like to book the "${pkgName}" package. Please send over kick-off instructions.`;
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('form-name').focus();
+    }
+
+    // FAQ Accordion Toggle
+    function toggleFaq(card) {
+      const ans = card.querySelector('.faq-ans');
+      const icon = card.querySelector('i');
+      ans.classList.toggle('hidden');
+      if (ans.classList.contains('hidden')) {
+        icon.style.transform = 'rotate(0deg)';
+      } else {
+        icon.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    // Contact Form Submission
+    document.getElementById('inquiry-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('form-name').value;
+      const contact = document.getElementById('form-contact').value;
+      const pkg = document.getElementById('form-package-select').value;
+
+      document.getElementById('confirm-name-txt').innerText = name;
+      document.getElementById('confirm-email-txt').innerText = contact;
+      document.getElementById('confirm-pkg-txt').innerText = pkg;
+
+      document.getElementById('inquiry-form').classList.add('hidden');
+      document.getElementById('form-status').classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    function resetForm() {
+      document.getElementById('inquiry-form').reset();
+      document.getElementById('form-status').classList.add('hidden');
+      document.getElementById('inquiry-form').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
