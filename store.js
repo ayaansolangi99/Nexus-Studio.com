@@ -20,7 +20,7 @@
       checkoutMode: 'hybrid', // 'instant_demo' | 'payment_link' | 'hybrid'
       stripeLink: '',
       paypalLink: '',
-      adminPasscode: 'nexus2026',
+      adminPasscode: '121472',
       taxRate: 0
     },
     products: [
@@ -584,7 +584,12 @@
     },
 
     loginAdmin: function (passcode) {
-      const expected = loadDB().settings.adminPasscode || 'nexus2026';
+      const db = loadDB();
+      if (db.settings.adminPasscode === 'nexus2026') {
+        db.settings.adminPasscode = '121472';
+        saveDB(db);
+      }
+      const expected = db.settings.adminPasscode || '121472';
       if (passcode === expected) {
         sessionStorage.setItem(SESSION_KEY, 'authenticated');
         return true;

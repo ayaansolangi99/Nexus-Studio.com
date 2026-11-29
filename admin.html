@@ -70,7 +70,7 @@
           </div>
           <p id="login-error" class="hidden text-xs text-rose-400 mt-2 flex items-center gap-1.5">
             <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-            <span>Incorrect passcode. Default is <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono">nexus2026</code></span>
+            <span>Incorrect passcode. Please try again.</span>
           </p>
         </div>
         <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 font-bold text-white text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
@@ -80,7 +80,7 @@
       </form>
 
       <div class="pt-3 border-t border-white/5 flex items-center justify-between text-xs text-zinc-500">
-        <span>Default passcode: <code class="text-zinc-300 font-mono">nexus2026</code></span>
+        <span>Authorized access only</span>
         <a href="index.html" class="text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
           <span>← Storefront</span>
         </a>
@@ -429,7 +429,7 @@
               </div>
               <div>
                 <label class="block text-xs text-zinc-400 mb-1.5">Admin Passcode</label>
-                <input type="text" id="set-adminPasscode" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white font-mono focus:border-indigo-500 focus:outline-none" />
+                <input type="password" id="set-adminPasscode" autocomplete="new-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white font-mono focus:border-indigo-500 focus:outline-none" />
               </div>
               <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shadow-lg shadow-indigo-600/20">
                 Save Store Settings
@@ -1277,21 +1277,24 @@
       document.getElementById('set-checkoutMode').value = s.checkoutMode || 'hybrid';
       document.getElementById('set-stripeLink').value = s.stripeLink || '';
       document.getElementById('set-paypalLink').value = s.paypalLink || '';
-      document.getElementById('set-adminPasscode').value = s.adminPasscode || 'nexus2026';
+      document.getElementById('set-adminPasscode').value = '';
     }
 
     document.getElementById('settings-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      Store.updateSettings({
+      const newPass = document.getElementById('set-adminPasscode').value.trim();
+      const patch = {
         storeName: document.getElementById('set-storeName').value.trim(),
         currencySymbol: document.getElementById('set-currencySymbol').value,
         supportEmail: document.getElementById('set-supportEmail').value.trim(),
         whatsappNumber: document.getElementById('set-whatsappNumber').value.trim(),
         checkoutMode: document.getElementById('set-checkoutMode').value,
         stripeLink: document.getElementById('set-stripeLink').value.trim(),
-        paypalLink: document.getElementById('set-paypalLink').value.trim(),
-        adminPasscode: document.getElementById('set-adminPasscode').value.trim() || 'nexus2026'
-      });
+        paypalLink: document.getElementById('set-paypalLink').value.trim()
+      };
+      if (newPass) patch.adminPasscode = newPass;
+      Store.updateSettings(patch);
+      document.getElementById('set-adminPasscode').value = '';
       renderAll();
       showToast('Store settings saved');
     });
