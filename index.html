@@ -6,6 +6,7 @@
   <title>Nexus Studio | AI Videos, Web Development & Video Editing</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="store.js"></script>
   <style>
     body {
       background-color: #09090b;
@@ -69,11 +70,19 @@
       </a>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-300">
         <a href="#services" class="hover:text-white transition">Services</a>
         <a href="#work" class="hover:text-white transition">Portfolio</a>
+        <a href="#store" class="hover:text-white transition flex items-center gap-1.5 text-sky-300 font-semibold">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>Content Store</span>
+        </a>
         <a href="#pricing" class="hover:text-white transition">Packages</a>
         <a href="#faq" class="hover:text-white transition">FAQ</a>
+        <button onclick="openCartDrawer()" class="relative p-2.5 rounded-full glass-card hover:bg-white/10 text-zinc-200 transition" aria-label="Open cart">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span id="nav-cart-count" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
         <a href="#contact" class="px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shadow-lg shadow-indigo-600/25 flex items-center gap-2">
           <i data-lucide="phone-call" class="w-4 h-4"></i>
           <span>Book a Call</span>
@@ -81,15 +90,22 @@
       </nav>
 
       <!-- Mobile Hamburger Button -->
-      <button id="menu-btn" aria-label="Toggle navigation" class="md:hidden text-zinc-300 hover:text-white p-2">
-        <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
-      </button>
+      <div class="md:hidden flex items-center gap-2">
+        <button onclick="openCartDrawer()" class="relative p-2 rounded-full glass-card text-zinc-200" aria-label="Open cart">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span id="mobile-cart-count" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button id="menu-btn" aria-label="Toggle navigation" class="text-zinc-300 hover:text-white p-2">
+          <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+        </button>
+      </div>
     </div>
 
     <!-- Mobile Drawer Menu -->
     <div id="mobile-menu" class="hidden md:hidden px-6 pb-6 space-y-4 bg-zinc-950/95 border-b border-white/10 backdrop-blur-xl">
       <a href="#services" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">Services</a>
       <a href="#work" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">Portfolio</a>
+      <a href="#store" class="mobile-link block text-sky-300 hover:text-white py-2 text-base font-semibold">Content Store</a>
       <a href="#pricing" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">Packages</a>
       <a href="#faq" class="mobile-link block text-zinc-300 hover:text-white py-2 text-base font-medium">FAQ</a>
       <a href="#contact" class="mobile-link block w-full py-3 text-center rounded-xl bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
@@ -604,6 +620,45 @@
       </div>
     </section>
 
+    <!-- Digital Content Storefront (Synced Live with Admin Panel) -->
+    <section id="store" class="py-24 px-6 max-w-7xl mx-auto scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 text-xs font-semibold mb-3 border border-sky-400/20">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Instant Digital Downloads &amp; Packs
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold mb-3 text-white">Digital Content Store</h2>
+          <p class="text-zinc-400 max-w-xl text-sm sm:text-base">
+            Ready-to-use AI prompt vaults, cinema LUTs, motion graphics packs, and website kits—managed live from the Nexus Admin Panel.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="store-search" oninput="renderStorefront()" placeholder="Search content..." class="pl-10 pr-4 py-2.5 rounded-full bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-xs text-white w-full sm:w-52" />
+          </div>
+          <button onclick="openCartDrawer()" class="px-4 py-2.5 rounded-full bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+            <span>View Cart (<span id="store-cart-btn-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Store Category Filters -->
+      <div class="flex flex-wrap gap-2 mb-8" id="store-category-filters">
+        <button onclick="setStoreCategory('all')" data-store-cat="all" class="store-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white transition">All Content</button>
+        <button onclick="setStoreCategory('ai-assets')" data-store-cat="ai-assets" class="store-cat-btn px-4 py-2 rounded-full text-xs font-semibold glass-card text-zinc-300 hover:text-white transition">AI Assets</button>
+        <button onclick="setStoreCategory('video-assets')" data-store-cat="video-assets" class="store-cat-btn px-4 py-2 rounded-full text-xs font-semibold glass-card text-zinc-300 hover:text-white transition">Video Assets</button>
+        <button onclick="setStoreCategory('web-templates')" data-store-cat="web-templates" class="store-cat-btn px-4 py-2 rounded-full text-xs font-semibold glass-card text-zinc-300 hover:text-white transition">Web Templates</button>
+        <button onclick="setStoreCategory('courses')" data-store-cat="courses" class="store-cat-btn px-4 py-2 rounded-full text-xs font-semibold glass-card text-zinc-300 hover:text-white transition">Courses &amp; Guides</button>
+        <button onclick="setStoreCategory('services')" data-store-cat="services" class="store-cat-btn px-4 py-2 rounded-full text-xs font-semibold glass-card text-zinc-300 hover:text-white transition">Studio Packages</button>
+      </div>
+
+      <!-- Dynamic Products Grid -->
+      <div id="storefront-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
     <!-- Pricing / Packages Section -->
     <section id="pricing" class="py-24 px-6 max-w-7xl mx-auto scroll-mt-20">
       <div class="text-center max-w-3xl mx-auto mb-16">
@@ -1105,6 +1160,57 @@
     </div>
   </div>
 
+  <!-- Slide-Over Cart & Instant Checkout Drawer -->
+  <div id="cart-drawer-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-zinc-950 border-l border-white/10 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-6 h-16 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i>
+        <h3 class="font-bold text-white text-base">Your Content Cart</h3>
+      </div>
+      <button onclick="closeCartDrawer()" class="p-2 rounded-full bg-zinc-900 text-zinc-400 hover:text-white" aria-label="Close cart">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+    <div id="cart-footer" class="p-6 border-t border-white/10 bg-zinc-900/50 space-y-4">
+      <!-- Promo Code -->
+      <div class="flex gap-2">
+        <input type="text" id="cart-promo-input" placeholder="Promo code (e.g. NEXUS10)" class="flex-1 px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white uppercase font-mono focus:border-indigo-500 focus:outline-none" />
+        <button type="button" onclick="applyCartPromo()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white transition">Apply</button>
+      </div>
+      <p id="cart-promo-msg" class="hidden text-xs font-mono"></p>
+
+      <!-- Totals -->
+      <div class="space-y-1.5 text-xs">
+        <div class="flex justify-between text-zinc-400">
+          <span>Subtotal</span>
+          <span id="cart-subtotal" class="font-mono text-zinc-200">$0</span>
+        </div>
+        <div id="cart-discount-row" class="hidden flex justify-between text-emerald-400">
+          <span>Discount</span>
+          <span id="cart-discount" class="font-mono">-$0</span>
+        </div>
+        <div class="flex justify-between text-sm font-bold text-white pt-1.5 border-t border-white/10">
+          <span>Total</span>
+          <span id="cart-total" class="font-mono text-sky-400">$0</span>
+        </div>
+      </div>
+
+      <!-- Customer Checkout Form -->
+      <form id="checkout-form" class="space-y-2.5">
+        <input type="text" id="chk-name" required placeholder="Your Full Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white focus:border-indigo-500 focus:outline-none" />
+        <input type="email" id="chk-email" required placeholder="Delivery Email *" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white focus:border-indigo-500 focus:outline-none" />
+        <button type="submit" id="checkout-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition">
+          <span>Complete Purchase &amp; Get Access</span>
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        </button>
+      </form>
+    </div>
+  </aside>
+
   <!-- Footer -->
   <footer class="py-12 border-t border-white/5 bg-zinc-950 text-zinc-500 text-xs">
     <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1113,8 +1219,11 @@
         <span class="text-zinc-300 font-semibold">Nexus Studio</span>
         <span>• AI Videos (7 in $50 / 10 in $69) • Professional Web ($99) • Video Editing ($75+)</span>
       </div>
-      <div>
-        © 2026 Nexus Studio. All deliverables include commercial licensing &amp; rapid turnaround.
+      <div class="flex items-center gap-4">
+        <span>© 2026 Nexus Studio. All deliverables include commercial licensing &amp; rapid turnaround.</span>
+        <a href="admin.html" class="text-zinc-400 hover:text-indigo-400 font-semibold transition flex items-center gap-1 shrink-0">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin
+        </a>
       </div>
     </div>
   </footer>
@@ -1377,12 +1486,17 @@
       }
     }
 
-    // Contact Form Submission
+    // Contact Form Submission (Synced to Admin Panel Inquiries)
     document.getElementById('inquiry-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = document.getElementById('form-name').value;
-      const contact = document.getElementById('form-contact').value;
+      const name = document.getElementById('form-name').value.trim();
+      const contact = document.getElementById('form-contact').value.trim();
       const pkg = document.getElementById('form-package-select').value;
+      const details = document.getElementById('form-details').value.trim();
+
+      if (window.NexusStore) {
+        window.NexusStore.createInquiry({ name, contact, packageName: pkg, details });
+      }
 
       document.getElementById('confirm-name-txt').innerText = name;
       document.getElementById('confirm-email-txt').innerText = contact;
@@ -1398,6 +1512,267 @@
       document.getElementById('form-status').classList.add('hidden');
       document.getElementById('inquiry-form').classList.remove('hidden');
     }
+
+    // =========================================================================
+    // DIGITAL CONTENT STORE & CART ENGINE (Synced with store.js & admin.html)
+    // =========================================================================
+    let activeStoreCategory = 'all';
+    let cart = [];
+    let appliedPromo = null;
+
+    function escHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function setStoreCategory(cat) {
+      activeStoreCategory = cat;
+      document.querySelectorAll('.store-cat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-store-cat') === cat;
+        btn.className = active
+          ? 'store-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white transition'
+          : 'store-cat-btn px-4 py-2 rounded-full text-xs font-semibold glass-card text-zinc-300 hover:text-white transition';
+      });
+      renderStorefront();
+    }
+
+    function renderStorefront() {
+      if (!window.NexusStore) return;
+      const Store = window.NexusStore;
+      const q = (document.getElementById('store-search').value || '').toLowerCase();
+      const products = Store.getProducts(true).filter(p => {
+        if (activeStoreCategory !== 'all' && p.category !== activeStoreCategory) return false;
+        if (q && !(`${p.title} ${p.description} ${p.format} ${p.categoryLabel}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('storefront-grid');
+      if (!products.length) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400 text-sm">No content packs match your filter right now.</div>`;
+        return;
+      }
+
+      const accentColors = {
+        sky: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
+        indigo: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+        purple: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
+        emerald: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+      };
+
+      grid.innerHTML = products.map(p => {
+        const badgeCls = accentColors[p.accent] || accentColors.indigo;
+        return `
+          <div class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-white/10 hover:border-indigo-500/40 transition group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-md text-[11px] font-mono border ${badgeCls}">${escHtml(p.categoryLabel)}</span>
+                ${p.badge ? `<span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white text-[10px] font-bold uppercase tracking-wider">${escHtml(p.badge)}</span>` : ''}
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-300 transition">${escHtml(p.title)}</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed mb-4">${escHtml(p.description)}</p>
+              <div class="flex items-baseline gap-2 mb-4">
+                <span class="text-3xl font-extrabold text-white">${Store.formatPrice(p.price)}</span>
+                ${p.compareAtPrice ? `<span class="text-sm text-zinc-500 line-through">${Store.formatPrice(p.compareAtPrice)}</span>` : ''}
+              </div>
+              <div class="text-[11px] font-mono text-zinc-400 bg-zinc-900/80 px-3 py-2 rounded-xl border border-white/5 mb-4 flex justify-between">
+                <span>${escHtml(p.format || 'Digital Download')}</span>
+                <span>${escHtml(p.fileSize || '')}</span>
+              </div>
+              <ul class="space-y-2 text-xs text-zinc-300 mb-6">
+                ${(p.features || []).slice(0, 3).map(f => `
+                  <li class="flex items-start gap-2">
+                    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
+                    <span>${escHtml(f)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            <div class="flex gap-2 pt-3 border-t border-white/5">
+              <button onclick="addToCart('${p.id}')" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                <span>Buy / Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function updateCartBadges() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      ['nav-cart-count', 'mobile-cart-count'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerText = count;
+        el.classList.toggle('hidden', count === 0);
+      });
+      const btnCount = document.getElementById('store-cart-btn-count');
+      if (btnCount) btnCount.innerText = count;
+    }
+
+    function addToCart(productId) {
+      const prod = window.NexusStore.getProductById(productId);
+      if (!prod) return;
+      const existing = cart.find(i => i.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ productId: prod.id, title: prod.title, price: prod.price, downloadUrl: prod.downloadUrl, qty: 1 });
+      }
+      updateCartBadges();
+      renderCartDrawer();
+      openCartDrawer();
+    }
+
+    function changeCartQty(productId, delta) {
+      const item = cart.find(i => i.productId === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.productId !== productId);
+      }
+      updateCartBadges();
+      renderCartDrawer();
+    }
+
+    function applyCartPromo() {
+      const code = document.getElementById('cart-promo-input').value.trim();
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const res = window.NexusStore.validatePromo(code, subtotal);
+      const msgEl = document.getElementById('cart-promo-msg');
+      msgEl.classList.remove('hidden');
+      if (res.valid) {
+        appliedPromo = { code: res.promo.code, discount: res.discount };
+        msgEl.className = 'text-xs font-mono text-emerald-400';
+        msgEl.innerText = res.message;
+      } else {
+        appliedPromo = null;
+        msgEl.className = 'text-xs font-mono text-rose-400';
+        msgEl.innerText = res.message;
+      }
+      renderCartDrawer();
+    }
+
+    function renderCartDrawer() {
+      const Store = window.NexusStore;
+      const container = document.getElementById('cart-items-container');
+      const footer = document.getElementById('cart-footer');
+
+      if (!cart.length) {
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-500">
+              <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+            </div>
+            <div class="text-sm font-semibold text-white">Your cart is empty</div>
+            <p class="text-xs text-zinc-400">Add AI prompt packs, LUTs, or templates from the Content Store.</p>
+          </div>`;
+        footer.classList.add('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      container.innerHTML = cart.map(item => `
+        <div class="p-3.5 rounded-xl bg-zinc-900/80 border border-white/10 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escHtml(item.title)}</div>
+            <div class="text-xs text-sky-400 font-mono mt-0.5">${Store.formatPrice(item.price)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="changeCartQty('${item.productId}', -1)" class="w-6 h-6 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white text-xs font-bold">-</button>
+            <span class="text-xs font-mono text-white w-4 text-center">${item.qty}</span>
+            <button onclick="changeCartQty('${item.productId}', 1)" class="w-6 h-6 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white text-xs font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      let discount = 0;
+      if (appliedPromo) {
+        const recheck = Store.validatePromo(appliedPromo.code, subtotal);
+        discount = recheck.valid ? recheck.discount : 0;
+      }
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('cart-subtotal').innerText = Store.formatPrice(subtotal);
+      document.getElementById('cart-discount').innerText = '-' + Store.formatPrice(discount);
+      document.getElementById('cart-discount-row').classList.toggle('hidden', discount <= 0);
+      document.getElementById('cart-total').innerText = Store.formatPrice(total);
+      lucide.createIcons();
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      document.getElementById('cart-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('cart-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cart-drawer-backdrop').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.add('translate-x-full');
+    }
+
+    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!cart.length) return;
+      const Store = window.NexusStore;
+      const name = document.getElementById('chk-name').value.trim();
+      const email = document.getElementById('chk-email').value.trim();
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discount = appliedPromo ? (Store.validatePromo(appliedPromo.code, subtotal).discount || 0) : 0;
+      const total = Math.max(0, subtotal - discount);
+
+      const order = Store.createOrder({
+        customerName: name,
+        customerEmail: email,
+        items: cart.map(i => ({ productId: i.productId, title: i.title, price: i.price, qty: i.qty })),
+        promoCode: appliedPromo ? appliedPromo.code : '',
+        discountAmount: discount,
+        total: total,
+        status: 'paid',
+        paymentMethod: 'Instant Storefront Checkout'
+      });
+
+      const purchasedItems = [...cart];
+      cart = [];
+      appliedPromo = null;
+      document.getElementById('cart-promo-input').value = '';
+      document.getElementById('cart-promo-msg').classList.add('hidden');
+      updateCartBadges();
+
+      const settings = Store.getSettings();
+      const container = document.getElementById('cart-items-container');
+      document.getElementById('cart-footer').classList.add('hidden');
+      container.innerHTML = `
+        <div class="text-center py-6 space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h4 class="text-lg font-bold text-white">Order ${escHtml(order.id)} Confirmed!</h4>
+            <p class="text-xs text-zinc-400 mt-1">Receipt sent to <span class="text-sky-400">${escHtml(email)}</span>. Your digital downloads are ready:</p>
+          </div>
+          <div class="space-y-2 text-left pt-2">
+            ${purchasedItems.map(item => `
+              <div class="p-3 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-white truncate">${escHtml(item.title)}</span>
+                <a href="${escHtml(item.downloadUrl || '#')}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-bold shrink-0 hover:bg-emerald-500/25">Download</a>
+              </div>
+            `).join('')}
+          </div>
+          ${settings.stripeLink ? `<a href="${escHtml(settings.stripeLink)}" target="_blank" class="block w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Proceed to Stripe Payment</a>` : ''}
+        </div>
+      `;
+      lucide.createIcons();
+    });
+
+    // Initial render & live cross-tab sync with admin.html
+    renderStorefront();
+    updateCartBadges();
+    window.addEventListener('storage', () => {
+      renderStorefront();
+    });
   </script>
 </body>
 </html>

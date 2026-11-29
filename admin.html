@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | Nexus Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="store.js"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(24, 24, 27, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-sidebar {
+      background: rgba(12, 12, 15, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white min-h-screen">
+
+  <!-- Ambient Lighting -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 left-1/3 w-[650px] h-[340px] bg-indigo-600/12 rounded-full blur-[140px]"></div>
+    <div class="absolute bottom-0 right-0 w-[480px] h-[480px] bg-sky-500/10 rounded-full blur-[160px]"></div>
+  </div>
+
+  <!-- AUTH GATE -->
+  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/95 backdrop-blur-xl">
+    <div class="glass-card rounded-3xl max-w-md w-full p-8 border border-white/10 shadow-2xl space-y-6 relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-44 h-44 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="flex items-center gap-3">
+        <span class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+        </span>
+        <div>
+          <h1 class="text-xl font-extrabold text-white tracking-tight">Nexus<span class="text-indigo-400">Studio</span> Admin</h1>
+          <p class="text-xs text-zinc-400">Content Commerce &amp; Operations Console</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-2">Admin Passcode</label>
+          <div class="relative">
+            <input type="password" id="login-passcode" required placeholder="Enter admin passcode..." class="w-full px-4 py-3 pr-11 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white transition" />
+            <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1" aria-label="Toggle password visibility">
+              <i data-lucide="eye" id="pass-eye-icon" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="login-error" class="hidden text-xs text-rose-400 mt-2 flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+            <span>Incorrect passcode. Default is <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono">nexus2026</code></span>
+          </p>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 font-bold text-white text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+          <span>Unlock Admin Panel</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-white/5 flex items-center justify-between text-xs text-zinc-500">
+        <span>Default passcode: <code class="text-zinc-300 font-mono">nexus2026</code></span>
+        <a href="index.html" class="text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+          <span>← Storefront</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN SHELL -->
+  <div id="admin-shell" class="hidden relative z-10 flex min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 glass-sidebar flex flex-col justify-between p-5 -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="space-y-6">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <a href="admin.html" class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+              <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+            </span>
+            <div>
+              <div class="font-extrabold text-sm text-white tracking-tight">Nexus<span class="text-indigo-400">Studio</span></div>
+              <div class="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ADMIN LIVE
+              </div>
+            </div>
+          </a>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-zinc-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Nav Links -->
+        <nav class="space-y-1 text-sm font-medium">
+          <button onclick="switchTab('overview')" data-tab="overview" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Overview</span>
+          </button>
+          <button onclick="switchTab('products')" data-tab="products" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="package" class="w-4 h-4"></i> Content &amp; Products</span>
+            <span id="badge-products" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">0</span>
+          </button>
+          <button onclick="switchTab('orders')" data-tab="orders" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="shopping-bag" class="w-4 h-4"></i> Orders &amp; Sales</span>
+            <span id="badge-orders" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">0</span>
+          </button>
+          <button onclick="switchTab('inquiries')" data-tab="inquiries" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="inbox" class="w-4 h-4"></i> Inquiries</span>
+            <span id="badge-inquiries" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">0</span>
+          </button>
+          <button onclick="switchTab('promos')" data-tab="promos" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="ticket-percent" class="w-4 h-4"></i> Promo Codes</span>
+          </button>
+          <button onclick="switchTab('settings')" data-tab="settings" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i> Settings &amp; Data</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="space-y-2 pt-4 border-t border-white/10">
+        <a href="index.html#store" target="_blank" class="w-full py-2.5 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-zinc-200 flex items-center justify-between transition border border-white/10">
+          <span class="flex items-center gap-2"><i data-lucide="external-link" class="w-3.5 h-3.5 text-sky-400"></i> View Live Store</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-zinc-400"></i>
+        </a>
+        <button onclick="lockAdmin()" class="w-full py-2.5 px-3.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i> Lock Console
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-zinc-950/80 backdrop-blur-xl border-b border-white/10 px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="text-lg font-bold text-white leading-tight">Dashboard Overview</h2>
+            <p id="page-subtitle" class="text-xs text-zinc-400 hidden sm:block">Real-time revenue, content catalog, and customer fulfillment</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openProductModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>New Content</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="p-6 max-w-7xl w-full mx-auto space-y-8">
+
+        <!-- ==================== TAB 1: OVERVIEW ==================== -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          <!-- KPI Grid -->
+          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div class="glass-card rounded-2xl p-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Total Revenue</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center"><i data-lucide="dollar-sign" class="w-4 h-4"></i></span>
+              </div>
+              <div id="kpi-revenue" class="text-3xl font-extrabold text-white">$0</div>
+              <div class="text-xs text-emerald-400 font-mono flex items-center gap-1">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Paid &amp; Delivered Orders
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Total Orders</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></span>
+              </div>
+              <div id="kpi-orders" class="text-3xl font-extrabold text-white">0</div>
+              <div id="kpi-orders-sub" class="text-xs text-zinc-400 font-mono">0 pending fulfillment</div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Active Content</span>
+                <span class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></span>
+              </div>
+              <div id="kpi-products" class="text-3xl font-extrabold text-white">0</div>
+              <div id="kpi-products-sub" class="text-xs text-sky-400 font-mono">0 total units sold</div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-2">
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Open Inquiries</span>
+                <span class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center"><i data-lucide="message-square" class="w-4 h-4"></i></span>
+              </div>
+              <div id="kpi-inquiries" class="text-3xl font-extrabold text-white">0</div>
+              <div class="text-xs text-purple-400 font-mono">From storefront leads</div>
+            </div>
+          </div>
+
+          <!-- Chart + Top Content -->
+          <div class="grid lg:grid-cols-3 gap-6">
+            <!-- Revenue Chart -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <h3 class="font-bold text-white text-base">Revenue &amp; Order Pulse</h3>
+                  <p class="text-xs text-zinc-400">Sales performance across recent orders</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-white/10 text-xs font-mono text-sky-400">Live Ledger</span>
+              </div>
+              <div id="revenue-chart" class="h-56 w-full flex items-end gap-3 pt-4 pb-2 px-2"></div>
+            </div>
+
+            <!-- Top Selling Content -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-white text-base">Top Selling Content</h3>
+                <button onclick="switchTab('products')" class="text-xs text-indigo-400 hover:text-indigo-300">Manage →</button>
+              </div>
+              <div id="top-products-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Recent Orders & Inquiries -->
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-white text-base">Recent Orders</h3>
+                <button onclick="switchTab('orders')" class="text-xs text-indigo-400 hover:text-indigo-300">View All →</button>
+              </div>
+              <div id="recent-orders-list" class="space-y-3"></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-white text-base">Latest Client Inquiries</h3>
+                <button onclick="switchTab('inquiries')" class="text-xs text-indigo-400 hover:text-indigo-300">View All →</button>
+              </div>
+              <div id="recent-inquiries-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: CONTENT & PRODUCTS ==================== -->
+        <section id="tab-products" class="tab-panel hidden space-y-6">
+          <!-- Filters Bar -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex flex-wrap gap-2 flex-1">
+              <div class="relative flex-1 min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="prod-search" oninput="renderProductsTab()" placeholder="Search content title, format, license..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+              </div>
+              <select id="prod-cat-filter" onchange="renderProductsTab()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-zinc-300 focus:outline-none">
+                <option value="all">All Categories</option>
+                <option value="ai-assets">AI Assets</option>
+                <option value="video-assets">Video Assets</option>
+                <option value="web-templates">Web Templates</option>
+                <option value="courses">Courses &amp; Guides</option>
+                <option value="services">Studio Packages</option>
+              </select>
+              <select id="prod-status-filter" onchange="renderProductsTab()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-zinc-300 focus:outline-none">
+                <option value="all">All Status</option>
+                <option value="active">Published Only</option>
+                <option value="draft">Drafts / Hidden</option>
+              </select>
+            </div>
+            <button onclick="openProductModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Content Product
+            </button>
+          </div>
+
+          <!-- Products Grid -->
+          <div id="admin-products-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: ORDERS & SALES ==================== -->
+        <section id="tab-orders" class="tab-panel hidden space-y-6">
+          <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex flex-wrap gap-2 flex-1">
+              <div class="relative flex-1 min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="order-search" oninput="renderOrdersTab()" placeholder="Search order ID, customer name or email..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+              </div>
+              <select id="order-status-filter" onchange="renderOrdersTab()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-zinc-300 focus:outline-none">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+                <option value="delivered">Delivered</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportOrdersCSV()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+              </button>
+              <button onclick="openManualOrderModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Manual Order
+              </button>
+            </div>
+          </div>
+
+          <!-- Orders Table -->
+          <div class="glass-card rounded-2xl overflow-hidden border border-white/10">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-zinc-900/80 border-b border-white/10 text-xs text-zinc-400 uppercase font-mono">
+                  <tr>
+                    <th class="px-5 py-3.5">Order ID</th>
+                    <th class="px-5 py-3.5">Customer</th>
+                    <th class="px-5 py-3.5">Content Purchased</th>
+                    <th class="px-5 py-3.5">Total</th>
+                    <th class="px-5 py-3.5">Status</th>
+                    <th class="px-5 py-3.5">Date</th>
+                    <th class="px-5 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-orders-tbody" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: INQUIRIES ==================== -->
+        <section id="tab-inquiries" class="tab-panel hidden space-y-6">
+          <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="inq-search" oninput="renderInquiriesTab()" placeholder="Search leads by name, contact, or package..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+            </div>
+            <select id="inq-status-filter" onchange="renderInquiriesTab()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-zinc-300 focus:outline-none">
+              <option value="all">All Leads</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="in-progress">In Progress</option>
+              <option value="closed">Closed Won</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+
+          <div id="admin-inquiries-list" class="grid md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ==================== TAB 5: PROMO CODES ==================== -->
+        <section id="tab-promos" class="tab-panel hidden space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h3 class="font-bold text-white text-base">Discount &amp; Promo Codes</h3>
+              <p class="text-xs text-zinc-400">Customers can apply active codes directly inside the storefront checkout drawer.</p>
+            </div>
+            <button onclick="openPromoModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Create Promo Code
+            </button>
+          </div>
+          <div id="admin-promos-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ==================== TAB 6: SETTINGS & DATA ==================== -->
+        <section id="tab-settings" class="tab-panel hidden space-y-6">
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Store & Payment Config -->
+            <form id="settings-form" class="glass-card rounded-2xl p-6 space-y-4">
+              <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i> Storefront &amp; Checkout Settings
+              </h3>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1.5">Store Name</label>
+                  <input type="text" id="set-storeName" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1.5">Currency Symbol</label>
+                  <select id="set-currencySymbol" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none">
+                    <option value="$">USD ($)</option>
+                    <option value="€">EUR (€)</option>
+                    <option value="£">GBP (£)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1.5">Support Email</label>
+                  <input type="email" id="set-supportEmail" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1.5">WhatsApp Number</label>
+                  <input type="text" id="set-whatsappNumber" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1.5">Checkout Fulfillment Mode</label>
+                <select id="set-checkoutMode" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none">
+                  <option value="hybrid">Hybrid (Instant Digital Delivery + Optional External Link)</option>
+                  <option value="instant_demo">Built-in Instant Checkout &amp; Digital Download</option>
+                  <option value="payment_link">Redirect to External Stripe / PayPal Link</option>
+                </select>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1.5">Global Stripe Payment Link (Optional)</label>
+                  <input type="url" id="set-stripeLink" placeholder="https://buy.stripe.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1.5">PayPal.me Link (Optional)</label>
+                  <input type="url" id="set-paypalLink" placeholder="https://paypal.me/..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1.5">Admin Passcode</label>
+                <input type="text" id="set-adminPasscode" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white font-mono focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shadow-lg shadow-indigo-600/20">
+                Save Store Settings
+              </button>
+            </form>
+
+            <!-- Data Backup & Restore -->
+            <div class="glass-card rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+              <div class="space-y-4">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                  <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> Database Backup &amp; Portability
+                </h3>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                  All products, orders, inquiries, and promo codes are synced in real time with your storefront via <code class="text-zinc-200 font-mono">store.js</code>. Export a JSON snapshot anytime to back up or migrate your catalog.
+                </p>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <button onclick="downloadBackupJSON()" class="py-3 px-4 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/20 text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i> Export JSON Backup
+                  </button>
+                  <label class="py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Import JSON Backup
+                    <input type="file" accept=".json" onchange="handleImportJSON(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/20 space-y-3">
+                <div class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                  <i data-lucide="alert-triangle" class="w-4 h-4"></i> Danger Zone
+                </div>
+                <p class="text-xs text-zinc-400">Restore the store catalog, orders, and settings back to the original Nexus Studio demo dataset.</p>
+                <button onclick="confirmResetDemo()" class="px-4 py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+                  Reset to Demo Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRODUCT EDITOR ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-white/15 p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <h3 id="prod-modal-title" class="text-xl font-bold text-white">Add Content Product</h3>
+        <button onclick="closeProductModal()" class="p-2 rounded-full bg-zinc-800 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <form id="product-form" class="space-y-4">
+        <input type="hidden" id="pf-id" />
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-zinc-400 mb-1.5">Content / Product Title *</label>
+            <input type="text" id="pf-title" required placeholder="e.g., 4K AI Commercials Prompt Pack" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Category *</label>
+            <select id="pf-category" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none">
+              <option value="ai-assets">AI Assets</option>
+              <option value="video-assets">Video Assets (LUTs / Motion)</option>
+              <option value="web-templates">Web Templates</option>
+              <option value="courses">Courses &amp; Guides</option>
+              <option value="services">Studio Package (Done-For-You)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Badge Label (Optional)</label>
+            <input type="text" id="pf-badge" placeholder="Best Seller, New, Pro..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Sale Price ($) *</label>
+            <input type="number" step="0.01" min="0" id="pf-price" required placeholder="39" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Compare-at Price ($) (Optional)</label>
+            <input type="number" step="0.01" min="0" id="pf-compare" placeholder="69" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Format / Deliverable</label>
+            <input type="text" id="pf-format" placeholder="ZIP • 4K MP4 + Prompts" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">File Size / Turnaround</label>
+            <input type="text" id="pf-size" placeholder="1.8 GB or 48h Delivery" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">License Type</label>
+            <input type="text" id="pf-license" placeholder="Commercial License" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Card Accent Color</label>
+            <select id="pf-accent" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none">
+              <option value="sky">Sky Blue</option>
+              <option value="indigo">Indigo</option>
+              <option value="purple">Purple</option>
+              <option value="emerald">Emerald</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-zinc-400 mb-1.5">Digital Download / Fulfillment URL *</label>
+            <input type="url" id="pf-download" placeholder="https://nexus-studio.com/downloads/your-file.zip" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-zinc-400 mb-1.5">Description *</label>
+            <textarea id="pf-desc" rows="2" required placeholder="What does the customer get?" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none resize-none"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-zinc-400 mb-1.5">Included Features (one per line)</label>
+            <textarea id="pf-features" rows="3" placeholder="120+ 4K Prompts&#10;Commercial License&#10;Instant ZIP Download" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none resize-none"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2.5 pt-1">
+            <input type="checkbox" id="pf-active" checked class="w-4 h-4 rounded accent-indigo-600" />
+            <label for="pf-active" class="text-sm text-zinc-200">Publish immediately to live storefront</label>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" onclick="closeProductModal()" class="px-5 py-2.5 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-300 hover:text-white">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg shadow-indigo-600/20">Save Content</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ORDER DETAIL ==================== -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-2xl max-w-lg w-full border border-white/15 p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 id="om-id" class="text-lg font-bold text-white font-mono">ORD-2601</h3>
+          <p id="om-date" class="text-xs text-zinc-400"></p>
+        </div>
+        <button onclick="closeOrderModal()" class="p-2 rounded-full bg-zinc-800 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="om-body" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MANUAL ORDER ==================== -->
+  <div id="manual-order-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-2xl max-w-md w-full border border-white/15 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-bold text-white">Create Manual Order</h3>
+        <button onclick="closeManualOrderModal()" class="p-2 rounded-full bg-zinc-800 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="manual-order-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Customer Name *</label>
+          <input type="text" id="mo-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Customer Email *</label>
+          <input type="email" id="mo-email" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Select Content Product *</label>
+          <select id="mo-product" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Status</label>
+          <select id="mo-status" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none">
+            <option value="paid">Paid</option>
+            <option value="delivered">Delivered</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition mt-2">Record Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PROMO EDITOR ==================== -->
+  <div id="promo-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-2xl max-w-md w-full border border-white/15 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-bold text-white">Create Promo Code</h3>
+        <button onclick="closePromoModal()" class="p-2 rounded-full bg-zinc-800 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="promo-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Promo Code *</label>
+          <input type="text" id="pm-code" required placeholder="e.g., LAUNCH25" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white uppercase font-mono focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Discount Type</label>
+            <select id="pm-type" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none">
+              <option value="percent">Percentage (%)</option>
+              <option value="fixed">Fixed Amount ($)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Value *</label>
+            <input type="number" step="0.01" min="1" id="pm-value" required placeholder="20" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Max Uses (0 = Unlimited)</label>
+            <input type="number" min="0" id="pm-max" value="100" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Expires On</label>
+            <input type="date" id="pm-exp" value="2027-12-31" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition mt-2">Save Promo Code</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-zinc-900 border border-indigo-500/40 text-white text-xs font-semibold shadow-2xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const Store = window.NexusStore;
+    let currentTab = 'overview';
+
+    // --- Helpers ---
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').innerText = msg;
+      t.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('admin-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    // --- Auth ---
+    function initAuth() {
+      if (Store.isAdminAuthenticated()) {
+        document.getElementById('auth-gate').classList.add('hidden');
+        document.getElementById('admin-shell').classList.remove('hidden');
+        renderAll();
+      } else {
+        document.getElementById('auth-gate').classList.remove('hidden');
+        document.getElementById('admin-shell').classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function togglePassVisibility() {
+      const inp = document.getElementById('login-passcode');
+      const ico = document.getElementById('pass-eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        ico.setAttribute('data-lucide', 'eye-off');
+      } else {
+        inp.type = 'password';
+        ico.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('login-passcode').value;
+      if (Store.loginAdmin(pass)) {
+        document.getElementById('login-error').classList.add('hidden');
+        initAuth();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    });
+
+    function lockAdmin() {
+      Store.logoutAdmin();
+      document.getElementById('login-passcode').value = '';
+      initAuth();
+    }
+
+    // --- Navigation ---
+    const TAB_META = {
+      overview: ['Dashboard Overview', 'Real-time revenue, content catalog, and customer fulfillment'],
+      products: ['Content & Products', 'Create, price, and publish digital downloads & studio packages'],
+      orders: ['Orders & Sales', 'Track payments, deliver digital files, and export sales'],
+      inquiries: ['Client Inquiries', 'Manage project leads submitted from your storefront'],
+      promos: ['Promo Codes', 'Create percentage or fixed discounts for checkout'],
+      settings: ['Settings & Data', 'Configure checkout links, currency, passcode & backups']
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tab;
+        btn.className = active
+          ? 'nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 transition'
+          : 'nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition';
+      });
+
+      document.getElementById('page-title').innerText = TAB_META[tab][0];
+      document.getElementById('page-subtitle').innerText = TAB_META[tab][1];
+      toggleMobileSidebar(false);
+      renderAll();
+    }
+
+    // --- Render Master ---
+    function renderAll() {
+      const db = Store.getDB();
+      document.getElementById('badge-products').innerText = db.products.length;
+      document.getElementById('badge-orders').innerText = db.orders.length;
+      document.getElementById('badge-inquiries').innerText = db.inquiries.filter(i => i.status === 'new').length;
+
+      if (currentTab === 'overview') renderOverviewTab();
+      if (currentTab === 'products') renderProductsTab();
+      if (currentTab === 'orders') renderOrdersTab();
+      if (currentTab === 'inquiries') renderInquiriesTab();
+      if (currentTab === 'promos') renderPromosTab();
+      if (currentTab === 'settings') renderSettingsTab();
+      lucide.createIcons();
+    }
+
+    function statusBadge(status) {
+      const map = {
+        paid: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        delivered: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+        pending: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        refunded: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        new: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+        contacted: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
+        'in-progress': 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+        closed: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        archived: 'bg-zinc-800 text-zinc-400 border-white/10'
+      };
+      const cls = map[status] || 'bg-zinc-800 text-zinc-300 border-white/10';
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono border uppercase ${cls}">${esc(status)}</span>`;
+    }
+
+    // --- Tab 1: Overview ---
+    function renderOverviewTab() {
+      const db = Store.getDB();
+      const paidOrders = db.orders.filter(o => o.status !== 'refunded');
+      const totalRev = paidOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const pendingCount = db.orders.filter(o => o.status === 'pending').length;
+      const activeProds = db.products.filter(p => p.active).length;
+      const totalUnits = db.products.reduce((s, p) => s + (p.salesCount || 0), 0);
+      const openInq = db.inquiries.filter(i => i.status === 'new' || i.status === 'in-progress').length;
+
+      document.getElementById('kpi-revenue').innerText = Store.formatPrice(totalRev);
+      document.getElementById('kpi-orders').innerText = db.orders.length;
+      document.getElementById('kpi-orders-sub').innerText = `${pendingCount} pending fulfillment`;
+      document.getElementById('kpi-products').innerText = activeProds;
+      document.getElementById('kpi-products-sub').innerText = `${totalUnits} total units sold`;
+      document.getElementById('kpi-inquiries').innerText = openInq;
+
+      // Revenue Bar Chart (last 6 orders or buckets)
+      const chartEl = document.getElementById('revenue-chart');
+      const chartOrders = db.orders.slice(0, 8).reverse();
+      const maxVal = Math.max(100, ...chartOrders.map(o => Number(o.total) || 0));
+      chartEl.innerHTML = chartOrders.length ? chartOrders.map(o => {
+        const pct = Math.max(12, Math.round(((Number(o.total) || 0) / maxVal) * 100));
+        return `
+          <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+            <div class="text-[10px] font-mono text-zinc-400 opacity-0 group-hover:opacity-100 transition">${Store.formatPrice(o.total)}</div>
+            <div class="w-full max-w-[44px] rounded-t-xl bg-gradient-to-t from-indigo-600/80 to-sky-400/90 hover:from-indigo-500 hover:to-sky-300 transition-all cursor-pointer" style="height:${pct}%" onclick="openOrderModal('${o.id}')" title="${esc(o.customerName)} - ${Store.formatPrice(o.total)}"></div>
+            <div class="text-[10px] font-mono text-zinc-500 truncate max-w-full">${esc(o.id.replace('ORD-', '#'))}</div>
+          </div>`;
+      }).join('') : '<div class="text-xs text-zinc-500 m-auto">No orders recorded yet.</div>';
+
+      // Top Products
+      const topProds = [...db.products].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 4);
+      document.getElementById('top-products-list').innerHTML = topProds.map(p => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-white/5">
+          <div class="min-w-0 pr-3">
+            <div class="text-xs font-semibold text-white truncate">${esc(p.title)}</div>
+            <div class="text-[11px] text-zinc-400 font-mono">${p.salesCount || 0} sold • ${Store.formatPrice(p.price)}</div>
+          </div>
+          <span class="text-xs font-bold text-emerald-400 font-mono">${Store.formatPrice((p.salesCount || 0) * p.price)}</span>
+        </div>
+      `).join('');
+
+      // Recent Orders
+      document.getElementById('recent-orders-list').innerHTML = db.orders.slice(0, 4).map(o => `
+        <div onclick="openOrderModal('${o.id}')" class="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-white/5 hover:border-indigo-500/30 cursor-pointer transition">
+          <div>
+            <div class="text-xs font-semibold text-white">${esc(o.customerName)} <span class="text-zinc-500 font-mono ml-1">${esc(o.id)}</span></div>
+            <div class="text-[11px] text-zinc-400">${o.items.length} item(s) • ${new Date(o.createdAt).toLocaleDateString()}</div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold text-white font-mono">${Store.formatPrice(o.total)}</span>
+            ${statusBadge(o.status)}
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-zinc-500">No orders yet.</p>';
+
+      // Recent Inquiries
+      document.getElementById('recent-inquiries-list').innerHTML = db.inquiries.slice(0, 4).map(i => `
+        <div onclick="switchTab('inquiries')" class="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-white/5 hover:border-sky-500/30 cursor-pointer transition">
+          <div class="min-w-0 pr-3">
+            <div class="text-xs font-semibold text-white truncate">${esc(i.name)}</div>
+            <div class="text-[11px] text-zinc-400 truncate">${esc(i.packageName)}</div>
+          </div>
+          ${statusBadge(i.status)}
+        </div>
+      `).join('') || '<p class="text-xs text-zinc-500">No inquiries yet.</p>';
+    }
+
+    // --- Tab 2: Products ---
+    function renderProductsTab() {
+      const q = (document.getElementById('prod-search').value || '').toLowerCase();
+      const cat = document.getElementById('prod-cat-filter').value;
+      const st = document.getElementById('prod-status-filter').value;
+
+      const list = Store.getProducts(false).filter(p => {
+        if (cat !== 'all' && p.category !== cat) return false;
+        if (st === 'active' && !p.active) return false;
+        if (st === 'draft' && p.active) return false;
+        if (q && !(`${p.title} ${p.format} ${p.license} ${p.description}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('admin-products-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400 text-sm">No matching content products found. Click <strong>Add Content Product</strong> to create one.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 ${p.active ? '' : 'opacity-65'}">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 text-[11px] font-mono">${esc(p.categoryLabel)}</span>
+              <div class="flex items-center gap-1.5">
+                ${p.badge ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-bold">${esc(p.badge)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono ${p.active ? 'bg-emerald-500/15 text-emerald-400' : 'bg-zinc-800 text-zinc-400'}">${p.active ? 'LIVE' : 'DRAFT'}</span>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-bold text-white text-base leading-snug">${esc(p.title)}</h4>
+              <p class="text-xs text-zinc-400 mt-1 line-clamp-2">${esc(p.description)}</p>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-white">${Store.formatPrice(p.price)}</span>
+              ${p.compareAtPrice ? `<span class="text-xs text-zinc-500 line-through">${Store.formatPrice(p.compareAtPrice)}</span>` : ''}
+              <span class="ml-auto text-xs font-mono text-zinc-400">${p.salesCount || 0} sales</span>
+            </div>
+            <div class="text-[11px] font-mono text-zinc-400 bg-zinc-900/80 px-3 py-2 rounded-lg border border-white/5 flex justify-between">
+              <span>${esc(p.format || 'Digital File')}</span>
+              <span>${esc(p.fileSize || '')}</span>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <button onclick="toggleProductActive('${p.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs text-zinc-300 transition">
+              ${p.active ? 'Unpublish' : 'Publish'}
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openProductModal('${p.id}')" class="p-2 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 transition" title="Edit">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="duplicateProduct('${p.id}')" class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition" title="Duplicate">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="removeProduct('${p.id}')" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 transition" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductModal(id) {
+      const form = document.getElementById('product-form');
+      form.reset();
+      if (id) {
+        const p = Store.getProductById(id);
+        if (!p) return;
+        document.getElementById('prod-modal-title').innerText = 'Edit Content Product';
+        document.getElementById('pf-id').value = p.id;
+        document.getElementById('pf-title').value = p.title;
+        document.getElementById('pf-category').value = p.category;
+        document.getElementById('pf-badge').value = p.badge || '';
+        document.getElementById('pf-price').value = p.price;
+        document.getElementById('pf-compare').value = p.compareAtPrice || '';
+        document.getElementById('pf-format').value = p.format || '';
+        document.getElementById('pf-size').value = p.fileSize || '';
+        document.getElementById('pf-license').value = p.license || '';
+        document.getElementById('pf-accent').value = p.accent || 'indigo';
+        document.getElementById('pf-download').value = p.downloadUrl || '';
+        document.getElementById('pf-desc').value = p.description || '';
+        document.getElementById('pf-features').value = (p.features || []).join('\n');
+        document.getElementById('pf-active').checked = !!p.active;
+      } else {
+        document.getElementById('prod-modal-title').innerText = 'Add Content Product';
+        document.getElementById('pf-id').value = '';
+        document.getElementById('pf-active').checked = true;
+      }
+      document.getElementById('product-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+    }
+
+    document.getElementById('product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const catIcons = { 'ai-assets': 'bot', 'video-assets': 'film', 'web-templates': 'code-2', 'courses': 'book-open', 'services': 'sparkles' };
+      const category = document.getElementById('pf-category').value;
+      const featuresRaw = document.getElementById('pf-features').value;
+      const features = featuresRaw.split('\n').map(s => s.trim()).filter(Boolean);
+
+      Store.upsertProduct({
+        id: document.getElementById('pf-id').value || undefined,
+        title: document.getElementById('pf-title').value.trim(),
+        category: category,
+        icon: catIcons[category] || 'package',
+        badge: document.getElementById('pf-badge').value.trim(),
+        price: parseFloat(document.getElementById('pf-price').value) || 0,
+        compareAtPrice: parseFloat(document.getElementById('pf-compare').value) || 0,
+        format: document.getElementById('pf-format').value.trim(),
+        fileSize: document.getElementById('pf-size').value.trim(),
+        license: document.getElementById('pf-license').value.trim() || 'Commercial License',
+        accent: document.getElementById('pf-accent').value,
+        downloadUrl: document.getElementById('pf-download').value.trim(),
+        description: document.getElementById('pf-desc').value.trim(),
+        features: features,
+        active: document.getElementById('pf-active').checked
+      });
+      closeProductModal();
+      renderAll();
+      showToast('Content product saved & synced to storefront');
+    });
+
+    function toggleProductActive(id) {
+      const p = Store.getProductById(id);
+      if (!p) return;
+      Store.upsertProduct({ id: p.id, active: !p.active });
+      renderAll();
+      showToast(p.active ? 'Product moved to draft' : 'Product published live');
+    }
+
+    function duplicateProduct(id) {
+      const p = Store.getProductById(id);
+      if (!p) return;
+      const copy = Object.assign({}, p, { id: undefined, title: p.title + ' (Copy)', salesCount: 0, active: false });
+      Store.upsertProduct(copy);
+      renderAll();
+      showToast('Product duplicated as draft');
+    }
+
+    function removeProduct(id) {
+      if (!confirm('Delete this content product permanently?')) return;
+      Store.deleteProduct(id);
+      renderAll();
+      showToast('Product deleted');
+    }
+
+    // --- Tab 3: Orders ---
+    function renderOrdersTab() {
+      const q = (document.getElementById('order-search').value || '').toLowerCase();
+      const st = document.getElementById('order-status-filter').value;
+      const orders = Store.getOrders().filter(o => {
+        if (st !== 'all' && o.status !== st) return false;
+        if (q && !(`${o.id} ${o.customerName} ${o.customerEmail}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('admin-orders-tbody');
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-10 text-center text-zinc-500 text-xs">No orders match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr class="hover:bg-white/[0.02] transition">
+          <td class="px-5 py-4 font-mono text-xs text-indigo-300 font-bold">${esc(o.id)}</td>
+          <td class="px-5 py-4">
+            <div class="font-semibold text-white text-xs">${esc(o.customerName)}</div>
+            <div class="text-[11px] text-zinc-400">${esc(o.customerEmail)}</div>
+          </td>
+          <td class="px-5 py-4 text-xs text-zinc-300 max-w-xs truncate">${o.items.map(i => esc(i.title)).join(', ')}</td>
+          <td class="px-5 py-4 font-mono font-bold text-white text-xs">${Store.formatPrice(o.total)}</td>
+          <td class="px-5 py-4">${statusBadge(o.status)}</td>
+          <td class="px-5 py-4 text-xs text-zinc-400">${new Date(o.createdAt).toLocaleDateString()}</td>
+          <td class="px-5 py-4 text-right">
+            <button onclick="openOrderModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-indigo-600 text-xs font-semibold text-zinc-200 hover:text-white transition">Manage</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openOrderModal(id) {
+      const o = Store.getOrders().find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('om-id').innerText = o.id;
+      document.getElementById('om-date').innerText = new Date(o.createdAt).toLocaleString();
+      document.getElementById('om-body').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-zinc-900 border border-white/5 space-y-1">
+          <div class="text-xs text-zinc-400">Customer</div>
+          <div class="font-semibold text-white">${esc(o.customerName)} • <span class="text-sky-400">${esc(o.customerEmail)}</span></div>
+          <div class="text-xs text-zinc-400 font-mono">Payment: ${esc(o.paymentMethod)} ${o.promoCode ? `• Promo: ${esc(o.promoCode)}` : ''}</div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs text-zinc-400 font-semibold uppercase font-mono">Items &amp; Delivery Links</div>
+          ${o.items.map(item => {
+            const prod = Store.getProductById(item.productId);
+            const dl = prod && prod.downloadUrl ? prod.downloadUrl : '';
+            return `
+              <div class="p-3 rounded-xl bg-zinc-900/70 border border-white/5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-white truncate">${esc(item.title)}</div>
+                  <div class="text-[11px] text-zinc-400 font-mono">${Store.formatPrice(item.price)} × ${item.qty || 1}</div>
+                </div>
+                ${dl ? `<button onclick="navigator.clipboard.writeText('${esc(dl)}'); showToast('Download link copied')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-[11px] font-semibold shrink-0 hover:bg-sky-500/25">Copy Link</button>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-white/10">
+          <span class="text-xs text-zinc-400">Total Paid</span>
+          <span class="text-lg font-extrabold text-emerald-400 font-mono">${Store.formatPrice(o.total)}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Update Status</label>
+            <select id="om-status-sel" onchange="updateOrderStatus('${o.id}', this.value)" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white focus:outline-none">
+              <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+              <option value="paid" ${o.status === 'paid' ? 'selected' : ''}>Paid</option>
+              <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="refunded" ${o.status === 'refunded' ? 'selected' : ''}>Refunded</option>
+            </select>
+          </div>
+          <div class="flex items-end justify-end">
+            <button onclick="deleteOrderConfirm('${o.id}')" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold transition">Delete Order</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('order-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeOrderModal() { document.getElementById('order-modal').classList.add('hidden'); }
+
+    function updateOrderStatus(id, status) {
+      Store.updateOrder(id, { status });
+      renderAll();
+      showToast(`Order ${id} marked as ${status}`);
+    }
+
+    function deleteOrderConfirm(id) {
+      if (!confirm('Delete this order record?')) return;
+      Store.deleteOrder(id);
+      closeOrderModal();
+      renderAll();
+      showToast('Order deleted');
+    }
+
+    function openManualOrderModal() {
+      const sel = document.getElementById('mo-product');
+      sel.innerHTML = Store.getProducts(false).map(p => `<option value="${p.id}">${esc(p.title)} (${Store.formatPrice(p.price)})</option>`).join('');
+      document.getElementById('manual-order-modal').classList.remove('hidden');
+    }
+    function closeManualOrderModal() { document.getElementById('manual-order-modal').classList.add('hidden'); }
+
+    document.getElementById('manual-order-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const prod = Store.getProductById(document.getElementById('mo-product').value);
+      if (!prod) return;
+      Store.createOrder({
+        customerName: document.getElementById('mo-name').value.trim(),
+        customerEmail: document.getElementById('mo-email').value.trim(),
+        items: [{ productId: prod.id, title: prod.title, price: prod.price, qty: 1 }],
+        total: prod.price,
+        status: document.getElementById('mo-status').value,
+        paymentMethod: 'Manual Entry'
+      });
+      closeManualOrderModal();
+      e.target.reset();
+      renderAll();
+      showToast('Manual order recorded');
+    });
+
+    function exportOrdersCSV() {
+      const orders = Store.getOrders();
+      const rows = [['Order ID', 'Customer', 'Email', 'Items', 'Promo', 'Total', 'Status', 'Date']];
+      orders.forEach(o => {
+        rows.push([
+          o.id,
+          `"${(o.customerName || '').replace(/"/g, '""')}"`,
+          o.customerEmail,
+          `"${o.items.map(i => i.title).join('; ').replace(/"/g, '""')}"`,
+          o.promoCode || '',
+          o.total,
+          o.status,
+          o.createdAt
+        ]);
+      });
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nexus-studio-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('Orders CSV exported');
+    }
+
+    // --- Tab 4: Inquiries ---
+    function renderInquiriesTab() {
+      const q = (document.getElementById('inq-search').value || '').toLowerCase();
+      const st = document.getElementById('inq-status-filter').value;
+      const list = Store.getInquiries().filter(i => {
+        if (st !== 'all' && i.status !== st) return false;
+        if (q && !(`${i.name} ${i.contact} ${i.packageName} ${i.details}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const container = document.getElementById('admin-inquiries-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400 text-sm">No client inquiries found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(i => `
+        <div class="glass-card rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-white text-sm">${esc(i.name)}</div>
+                <div class="text-xs text-sky-400 font-mono">${esc(i.contact)}</div>
+              </div>
+              ${statusBadge(i.status)}
+            </div>
+            <div class="px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-300 font-semibold">
+              ${esc(i.packageName)}
+            </div>
+            <p class="text-xs text-zinc-300 leading-relaxed">${esc(i.details)}</p>
+          </div>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <select onchange="updateInquiryStatus('${i.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-200 focus:outline-none">
+              <option value="new" ${i.status === 'new' ? 'selected' : ''}>New</option>
+              <option value="contacted" ${i.status === 'contacted' ? 'selected' : ''}>Contacted</option>
+              <option value="in-progress" ${i.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+              <option value="closed" ${i.status === 'closed' ? 'selected' : ''}>Closed Won</option>
+              <option value="archived" ${i.status === 'archived' ? 'selected' : ''}>Archived</option>
+            </select>
+            <button onclick="deleteInquiryConfirm('${i.id}')" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition" title="Delete">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateInquiryStatus(id, status) {
+      Store.updateInquiry(id, { status });
+      renderAll();
+      showToast('Inquiry status updated');
+    }
+
+    function deleteInquiryConfirm(id) {
+      if (!confirm('Delete this inquiry?')) return;
+      Store.deleteInquiry(id);
+      renderAll();
+      showToast('Inquiry deleted');
+    }
+
+    // --- Tab 5: Promos ---
+    function renderPromosTab() {
+      const promos = Store.getPromos();
+      document.getElementById('admin-promos-grid').innerHTML = promos.map(p => `
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono font-bold text-sm">${esc(p.code)}</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded ${p.active ? 'bg-emerald-500/15 text-emerald-400' : 'bg-zinc-800 text-zinc-400'}">${p.active ? 'ACTIVE' : 'PAUSED'}</span>
+          </div>
+          <div class="text-2xl font-extrabold text-white">
+            ${p.type === 'percent' ? `${p.value}% OFF` : `${Store.formatPrice(p.value)} OFF`}
+          </div>
+          <div class="text-xs text-zinc-400 font-mono space-y-1">
+            <div>Used: ${p.usedCount || 0} / ${p.maxUses || '∞'}</div>
+            <div>Expires: ${esc(p.expiresAt || 'Never')}</div>
+          </div>
+          <div class="pt-3 border-t border-white/10 flex justify-between">
+            <button onclick="togglePromo('${p.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-300 hover:text-white">${p.active ? 'Pause' : 'Activate'}</button>
+            <button onclick="deletePromoConfirm('${p.id}')" class="p-2 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
+    function closePromoModal() { document.getElementById('promo-modal').classList.add('hidden'); }
+
+    document.getElementById('promo-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      Store.upsertPromo({
+        code: document.getElementById('pm-code').value,
+        type: document.getElementById('pm-type').value,
+        value: parseFloat(document.getElementById('pm-value').value) || 10,
+        maxUses: parseInt(document.getElementById('pm-max').value, 10) || 0,
+        expiresAt: document.getElementById('pm-exp').value
+      });
+      closePromoModal();
+      e.target.reset();
+      renderAll();
+      showToast('Promo code created');
+    });
+
+    function togglePromo(id) {
+      const p = Store.getPromos().find(x => x.id === id);
+      if (!p) return;
+      Store.upsertPromo({ id: p.id, active: !p.active });
+      renderAll();
+      showToast('Promo status updated');
+    }
+
+    function deletePromoConfirm(id) {
+      Store.deletePromo(id);
+      renderAll();
+      showToast('Promo code deleted');
+    }
+
+    // --- Tab 6: Settings ---
+    function renderSettingsTab() {
+      const s = Store.getSettings();
+      document.getElementById('set-storeName').value = s.storeName || '';
+      document.getElementById('set-currencySymbol').value = s.currencySymbol || '$';
+      document.getElementById('set-supportEmail').value = s.supportEmail || '';
+      document.getElementById('set-whatsappNumber').value = s.whatsappNumber || '';
+      document.getElementById('set-checkoutMode').value = s.checkoutMode || 'hybrid';
+      document.getElementById('set-stripeLink').value = s.stripeLink || '';
+      document.getElementById('set-paypalLink').value = s.paypalLink || '';
+      document.getElementById('set-adminPasscode').value = s.adminPasscode || 'nexus2026';
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      Store.updateSettings({
+        storeName: document.getElementById('set-storeName').value.trim(),
+        currencySymbol: document.getElementById('set-currencySymbol').value,
+        supportEmail: document.getElementById('set-supportEmail').value.trim(),
+        whatsappNumber: document.getElementById('set-whatsappNumber').value.trim(),
+        checkoutMode: document.getElementById('set-checkoutMode').value,
+        stripeLink: document.getElementById('set-stripeLink').value.trim(),
+        paypalLink: document.getElementById('set-paypalLink').value.trim(),
+        adminPasscode: document.getElementById('set-adminPasscode').value.trim() || 'nexus2026'
+      });
+      renderAll();
+      showToast('Store settings saved');
+    });
+
+    function downloadBackupJSON() {
+      const blob = new Blob([Store.exportJSON()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nexus-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup JSON downloaded');
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          Store.importJSON(ev.target.result);
+          renderAll();
+          showToast('Database imported successfully');
+        } catch (err) {
+          alert('Invalid backup file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetDemo() {
+      if (!confirm('Reset all products, orders, inquiries, and settings to demo defaults?')) return;
+      Store.resetDemoData();
+      renderAll();
+      showToast('Demo data restored');
+    }
+
+    // Live sync across tabs
+    window.addEventListener('storage', () => {
+      if (Store.isAdminAuthenticated()) renderAll();
+    });
+
+    initAuth();
+  </script>
+</body>
+</html>
