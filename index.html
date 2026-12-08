@@ -1101,25 +1101,32 @@
       }
     }
 
-    // Contact Form Submission (Synced to Admin Panel Inquiries)
-    document.getElementById('inquiry-form').addEventListener('submit', (e) => {
+    // Contact Form Submission (Synced to MongoDB via server.js)
+    document.getElementById('inquiry-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('form-name').value.trim();
       const contact = document.getElementById('form-contact').value.trim();
       const pkg = document.getElementById('form-package-select').value;
       const details = document.getElementById('form-details').value.trim();
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
 
-      if (window.NexusStore) {
-        window.NexusStore.createInquiry({ name, contact, packageName: pkg, details });
+      try {
+        if (window.NexusStore && window.NexusStore.isApiAvailable()) {
+          await window.NexusStore.createInquiry({ name, contact, packageName: pkg, details });
+        }
+        document.getElementById('confirm-name-txt').innerText = name;
+        document.getElementById('confirm-email-txt').innerText = contact;
+        document.getElementById('confirm-pkg-txt').innerText = pkg;
+
+        document.getElementById('inquiry-form').classList.add('hidden');
+        document.getElementById('form-status').classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        alert('Could not submit inquiry: ' + err.message);
+      } finally {
+        btn.disabled = false;
       }
-
-      document.getElementById('confirm-name-txt').innerText = name;
-      document.getElementById('confirm-email-txt').innerText = contact;
-      document.getElementById('confirm-pkg-txt').innerText = pkg;
-
-      document.getElementById('inquiry-form').classList.add('hidden');
-      document.getElementById('form-status').classList.remove('hidden');
-      lucide.createIcons();
     });
 
     function resetForm() {
@@ -1250,20 +1257,26 @@
       renderCartDrawer();
     }
 
-    function applyCartPromo() {
+    async function applyCartPromo() {
       const code = document.getElementById('cart-promo-input').value.trim();
       const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const res = window.NexusStore.validatePromo(code, subtotal);
       const msgEl = document.getElementById('cart-promo-msg');
       msgEl.classList.remove('hidden');
-      if (res.valid) {
-        appliedPromo = { code: res.promo.code, discount: res.discount };
-        msgEl.className = 'text-xs font-mono text-emerald-400';
-        msgEl.innerText = res.message;
-      } else {
+      try {
+        const res = await window.NexusStore.validatePromo(code, subtotal);
+        if (res.valid) {
+          appliedPromo = { code: res.promo.code, type: res.promo.type, value: res.promo.value, discount: res.discount };
+          msgEl.className = 'text-xs font-mono text-emerald-400';
+          msgEl.innerText = res.message;
+        } else {
+          appliedPromo = null;
+          msgEl.className = 'text-xs font-mono text-rose-400';
+          msgEl.innerText = res.message;
+        }
+      } catch (err) {
         appliedPromo = null;
         msgEl.className = 'text-xs font-mono text-rose-400';
-        msgEl.innerText = res.message;
+        msgEl.innerText = 'Unable to validate promo right now.';
       }
       renderCartDrawer();
     }
@@ -1305,8 +1318,8 @@
       const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
       let discount = 0;
       if (appliedPromo) {
-        const recheck = Store.validatePromo(appliedPromo.code, subtotal);
-        discount = recheck.valid ? recheck.discount : 0;
+        discount = appliedPromo.type === 'percent' ? (subtotal * appliedPromo.value) / 100 : appliedPromo.value;
+        discount = Math.min(subtotal, Math.round(discount * 100) / 100);
       }
       const total = Math.max(0, subtotal - discount);
 
@@ -1328,66 +1341,71 @@
       document.getElementById('cart-drawer').classList.add('translate-x-full');
     }
 
-    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+    document.getElementById('checkout-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!cart.length) return;
       const Store = window.NexusStore;
       const name = document.getElementById('chk-name').value.trim();
       const email = document.getElementById('chk-email').value.trim();
-      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const discount = appliedPromo ? (Store.validatePromo(appliedPromo.code, subtotal).discount || 0) : 0;
-      const total = Math.max(0, subtotal - discount);
+      const btn = document.getElementById('checkout-submit-btn');
+      btn.disabled = true;
 
-      const order = Store.createOrder({
-        customerName: name,
-        customerEmail: email,
-        items: cart.map(i => ({ productId: i.productId, title: i.title, price: i.price, qty: i.qty })),
-        promoCode: appliedPromo ? appliedPromo.code : '',
-        discountAmount: discount,
-        total: total,
-        status: 'paid',
-        paymentMethod: 'Instant Storefront Checkout'
-      });
+      try {
+        const res = await Store.createOrder({
+          customerName: name,
+          customerEmail: email,
+          items: cart.map(i => ({ productId: i.productId, title: i.title, price: i.price, qty: i.qty })),
+          promoCode: appliedPromo ? appliedPromo.code : '',
+          paymentMethod: 'Instant Storefront Checkout'
+        }, false);
 
-      const purchasedItems = [...cart];
-      cart = [];
-      appliedPromo = null;
-      document.getElementById('cart-promo-input').value = '';
-      document.getElementById('cart-promo-msg').classList.add('hidden');
-      updateCartBadges();
+        const order = res.order;
+        const downloads = res.downloads || cart;
+        cart = [];
+        appliedPromo = null;
+        document.getElementById('cart-promo-input').value = '';
+        document.getElementById('cart-promo-msg').classList.add('hidden');
+        updateCartBadges();
 
-      const settings = Store.getSettings();
-      const container = document.getElementById('cart-items-container');
-      document.getElementById('cart-footer').classList.add('hidden');
-      container.innerHTML = `
-        <div class="text-center py-6 space-y-4">
-          <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-            <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        const settings = Store.getSettings();
+        const container = document.getElementById('cart-items-container');
+        document.getElementById('cart-footer').classList.add('hidden');
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h4 class="text-lg font-bold text-white">Order ${escHtml(order.id)} Confirmed!</h4>
+              <p class="text-xs text-zinc-400 mt-1">Saved to database for <span class="text-sky-400">${escHtml(email)}</span>. Your digital downloads are ready:</p>
+            </div>
+            <div class="space-y-2 text-left pt-2">
+              ${downloads.map(item => `
+                <div class="p-3 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-white truncate">${escHtml(item.title)}</span>
+                  <a href="${escHtml(item.downloadUrl || '#')}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-bold shrink-0 hover:bg-emerald-500/25">Download</a>
+                </div>
+              `).join('')}
+            </div>
+            ${settings.stripeLink ? `<a href="${escHtml(settings.stripeLink)}" target="_blank" class="block w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Proceed to Stripe Payment</a>` : ''}
           </div>
-          <div>
-            <h4 class="text-lg font-bold text-white">Order ${escHtml(order.id)} Confirmed!</h4>
-            <p class="text-xs text-zinc-400 mt-1">Receipt sent to <span class="text-sky-400">${escHtml(email)}</span>. Your digital downloads are ready:</p>
-          </div>
-          <div class="space-y-2 text-left pt-2">
-            ${purchasedItems.map(item => `
-              <div class="p-3 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-white truncate">${escHtml(item.title)}</span>
-                <a href="${escHtml(item.downloadUrl || '#')}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-bold shrink-0 hover:bg-emerald-500/25">Download</a>
-              </div>
-            `).join('')}
-          </div>
-          ${settings.stripeLink ? `<a href="${escHtml(settings.stripeLink)}" target="_blank" class="block w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Proceed to Stripe Payment</a>` : ''}
-        </div>
-      `;
-      lucide.createIcons();
+        `;
+        lucide.createIcons();
+      } catch (err) {
+        alert('Checkout failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    // Initial render & live cross-tab sync with admin.html
-    renderStorefront();
-    updateCartBadges();
-    window.addEventListener('storage', () => {
+    // Initial load from MongoDB API
+    (async function bootStorefront() {
+      if (window.NexusStore) {
+        await window.NexusStore.initStore();
+      }
       renderStorefront();
-    });
+      updateCartBadges();
+    })();
   </script>
 </body>
 </html>

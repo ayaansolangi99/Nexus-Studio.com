@@ -62,25 +62,20 @@
       <form id="login-form" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-zinc-400 mb-2">Admin Passcode</label>
-          <div class="relative">
-            <input type="password" id="login-passcode" required placeholder="Enter admin passcode..." class="w-full px-4 py-3 pr-11 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white transition" />
-            <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1" aria-label="Toggle password visibility">
-              <i data-lucide="eye" id="pass-eye-icon" class="w-4 h-4"></i>
-            </button>
-          </div>
+          <input type="password" id="login-passcode" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/10 focus:border-indigo-500 focus:outline-none text-sm text-white transition" />
           <p id="login-error" class="hidden text-xs text-rose-400 mt-2 flex items-center gap-1.5">
             <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-            <span>Incorrect passcode. Default is <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono">nexus2026</code></span>
+            <span id="login-error-text">Incorrect passcode. Please try again.</span>
           </p>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 font-bold text-white text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+        <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:opacity-95 font-bold text-white text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
           <span>Unlock Admin Panel</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
       </form>
 
       <div class="pt-3 border-t border-white/5 flex items-center justify-between text-xs text-zinc-500">
-        <span>Default passcode: <code class="text-zinc-300 font-mono">nexus2026</code></span>
+        <span>Authorized access only</span>
         <a href="index.html" class="text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
           <span>← Storefront</span>
         </a>
@@ -105,8 +100,8 @@
             </span>
             <div>
               <div class="font-extrabold text-sm text-white tracking-tight">Nexus<span class="text-indigo-400">Studio</span></div>
-              <div class="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ADMIN LIVE
+              <div id="db-status-pill" class="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> MONGODB LIVE
               </div>
             </div>
           </a>
@@ -427,10 +422,6 @@
                   <input type="url" id="set-paypalLink" placeholder="https://paypal.me/..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:border-indigo-500 focus:outline-none" />
                 </div>
               </div>
-              <div>
-                <label class="block text-xs text-zinc-400 mb-1.5">Admin Passcode</label>
-                <input type="text" id="set-adminPasscode" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white font-mono focus:border-indigo-500 focus:outline-none" />
-              </div>
               <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shadow-lg shadow-indigo-600/20">
                 Save Store Settings
               </button>
@@ -440,10 +431,10 @@
             <div class="glass-card rounded-2xl p-6 space-y-5 flex flex-col justify-between">
               <div class="space-y-4">
                 <h3 class="font-bold text-white text-base flex items-center gap-2">
-                  <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> Database Backup &amp; Portability
+                  <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> MongoDB Backup &amp; Portability
                 </h3>
                 <p class="text-xs text-zinc-400 leading-relaxed">
-                  All products, orders, inquiries, and promo codes are synced in real time with your storefront via <code class="text-zinc-200 font-mono">store.js</code>. Export a JSON snapshot anytime to back up or migrate your catalog.
+                  All products, orders, inquiries, and promo codes are stored persistently in MongoDB via <code class="text-zinc-200 font-mono">server.js</code>. Export a JSON snapshot anytime to back up or migrate your catalog.
                 </p>
                 <div class="grid sm:grid-cols-2 gap-3">
                   <button onclick="downloadBackupJSON()" class="py-3 px-4 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/20 text-xs font-bold flex items-center justify-center gap-2 transition">
@@ -681,8 +672,25 @@
     }
 
     // --- Auth ---
-    function initAuth() {
-      if (Store.isAdminAuthenticated()) {
+    function updateDbStatusPill() {
+      const pill = document.getElementById('db-status-pill');
+      if (!pill) return;
+      if (Store.isDbConnected()) {
+        pill.className = 'text-[10px] font-mono text-emerald-400 flex items-center gap-1';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> MONGODB LIVE';
+      } else if (Store.isApiAvailable()) {
+        pill.className = 'text-[10px] font-mono text-amber-400 flex items-center gap-1';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> DB DISCONNECTED';
+      } else {
+        pill.className = 'text-[10px] font-mono text-rose-400 flex items-center gap-1';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> SERVER OFFLINE';
+      }
+    }
+
+    async function initAuth() {
+      const authed = await Store.initAdmin();
+      updateDbStatusPill();
+      if (authed) {
         document.getElementById('auth-gate').classList.add('hidden');
         document.getElementById('admin-shell').classList.remove('hidden');
         renderAll();
@@ -693,34 +701,43 @@
       lucide.createIcons();
     }
 
-    function togglePassVisibility() {
-      const inp = document.getElementById('login-passcode');
-      const ico = document.getElementById('pass-eye-icon');
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        ico.setAttribute('data-lucide', 'eye-off');
-      } else {
-        inp.type = 'password';
-        ico.setAttribute('data-lucide', 'eye');
-      }
-      lucide.createIcons();
-    }
-
-    document.getElementById('login-form').addEventListener('submit', (e) => {
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pass = document.getElementById('login-passcode').value;
-      if (Store.loginAdmin(pass)) {
-        document.getElementById('login-error').classList.add('hidden');
-        initAuth();
-      } else {
-        document.getElementById('login-error').classList.remove('hidden');
+      const errEl = document.getElementById('login-error');
+      const errTxt = document.getElementById('login-error-text');
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      try {
+        const ok = await Store.loginAdmin(pass);
+        if (ok) {
+          errEl.classList.add('hidden');
+          document.getElementById('login-passcode').value = '';
+          updateDbStatusPill();
+          document.getElementById('auth-gate').classList.add('hidden');
+          document.getElementById('admin-shell').classList.remove('hidden');
+          renderAll();
+        } else {
+          errTxt.innerText = 'Incorrect passcode. Please try again.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errTxt.innerText = err.status === 401
+          ? 'Incorrect passcode. Please try again.'
+          : 'Cannot reach backend server. Run "npm start" and open http://localhost:3000/admin.html';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        lucide.createIcons();
       }
     });
 
     function lockAdmin() {
       Store.logoutAdmin();
       document.getElementById('login-passcode').value = '';
-      initAuth();
+      document.getElementById('auth-gate').classList.remove('hidden');
+      document.getElementById('admin-shell').classList.add('hidden');
+      lucide.createIcons();
     }
 
     // --- Navigation ---
@@ -951,57 +968,61 @@
       document.getElementById('product-modal').classList.add('hidden');
     }
 
-    document.getElementById('product-form').addEventListener('submit', (e) => {
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const catIcons = { 'ai-assets': 'bot', 'video-assets': 'film', 'web-templates': 'code-2', 'courses': 'book-open', 'services': 'sparkles' };
       const category = document.getElementById('pf-category').value;
       const featuresRaw = document.getElementById('pf-features').value;
       const features = featuresRaw.split('\n').map(s => s.trim()).filter(Boolean);
 
-      Store.upsertProduct({
-        id: document.getElementById('pf-id').value || undefined,
-        title: document.getElementById('pf-title').value.trim(),
-        category: category,
-        icon: catIcons[category] || 'package',
-        badge: document.getElementById('pf-badge').value.trim(),
-        price: parseFloat(document.getElementById('pf-price').value) || 0,
-        compareAtPrice: parseFloat(document.getElementById('pf-compare').value) || 0,
-        format: document.getElementById('pf-format').value.trim(),
-        fileSize: document.getElementById('pf-size').value.trim(),
-        license: document.getElementById('pf-license').value.trim() || 'Commercial License',
-        accent: document.getElementById('pf-accent').value,
-        downloadUrl: document.getElementById('pf-download').value.trim(),
-        description: document.getElementById('pf-desc').value.trim(),
-        features: features,
-        active: document.getElementById('pf-active').checked
-      });
-      closeProductModal();
-      renderAll();
-      showToast('Content product saved & synced to storefront');
+      try {
+        await Store.upsertProduct({
+          id: document.getElementById('pf-id').value || undefined,
+          title: document.getElementById('pf-title').value.trim(),
+          category: category,
+          icon: catIcons[category] || 'package',
+          badge: document.getElementById('pf-badge').value.trim(),
+          price: parseFloat(document.getElementById('pf-price').value) || 0,
+          compareAtPrice: parseFloat(document.getElementById('pf-compare').value) || 0,
+          format: document.getElementById('pf-format').value.trim(),
+          fileSize: document.getElementById('pf-size').value.trim(),
+          license: document.getElementById('pf-license').value.trim() || 'Commercial License',
+          accent: document.getElementById('pf-accent').value,
+          downloadUrl: document.getElementById('pf-download').value.trim(),
+          description: document.getElementById('pf-desc').value.trim(),
+          features: features,
+          active: document.getElementById('pf-active').checked
+        });
+        closeProductModal();
+        renderAll();
+        showToast('Saved to MongoDB & synced to storefront');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
     });
 
-    function toggleProductActive(id) {
+    async function toggleProductActive(id) {
       const p = Store.getProductById(id);
       if (!p) return;
-      Store.upsertProduct({ id: p.id, active: !p.active });
+      await Store.upsertProduct({ id: p.id, active: !p.active });
       renderAll();
-      showToast(p.active ? 'Product moved to draft' : 'Product published live');
+      showToast(!p.active ? 'Product published live' : 'Product moved to draft');
     }
 
-    function duplicateProduct(id) {
+    async function duplicateProduct(id) {
       const p = Store.getProductById(id);
       if (!p) return;
-      const copy = Object.assign({}, p, { id: undefined, title: p.title + ' (Copy)', salesCount: 0, active: false });
-      Store.upsertProduct(copy);
+      const copy = Object.assign({}, p, { _id: undefined, id: undefined, title: p.title + ' (Copy)', salesCount: 0, active: false });
+      await Store.upsertProduct(copy);
       renderAll();
       showToast('Product duplicated as draft');
     }
 
-    function removeProduct(id) {
+    async function removeProduct(id) {
       if (!confirm('Delete this content product permanently?')) return;
-      Store.deleteProduct(id);
+      await Store.deleteProduct(id);
       renderAll();
-      showToast('Product deleted');
+      showToast('Product deleted from MongoDB');
     }
 
     // --- Tab 3: Orders ---
@@ -1089,15 +1110,15 @@
 
     function closeOrderModal() { document.getElementById('order-modal').classList.add('hidden'); }
 
-    function updateOrderStatus(id, status) {
-      Store.updateOrder(id, { status });
+    async function updateOrderStatus(id, status) {
+      await Store.updateOrder(id, { status });
       renderAll();
       showToast(`Order ${id} marked as ${status}`);
     }
 
-    function deleteOrderConfirm(id) {
+    async function deleteOrderConfirm(id) {
       if (!confirm('Delete this order record?')) return;
-      Store.deleteOrder(id);
+      await Store.deleteOrder(id);
       closeOrderModal();
       renderAll();
       showToast('Order deleted');
@@ -1110,22 +1131,22 @@
     }
     function closeManualOrderModal() { document.getElementById('manual-order-modal').classList.add('hidden'); }
 
-    document.getElementById('manual-order-form').addEventListener('submit', (e) => {
+    document.getElementById('manual-order-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const prod = Store.getProductById(document.getElementById('mo-product').value);
       if (!prod) return;
-      Store.createOrder({
+      await Store.createOrder({
         customerName: document.getElementById('mo-name').value.trim(),
         customerEmail: document.getElementById('mo-email').value.trim(),
         items: [{ productId: prod.id, title: prod.title, price: prod.price, qty: 1 }],
         total: prod.price,
         status: document.getElementById('mo-status').value,
         paymentMethod: 'Manual Entry'
-      });
+      }, true);
       closeManualOrderModal();
       e.target.reset();
       renderAll();
-      showToast('Manual order recorded');
+      showToast('Manual order saved to MongoDB');
     });
 
     function exportOrdersCSV() {
@@ -1198,15 +1219,15 @@
       `).join('');
     }
 
-    function updateInquiryStatus(id, status) {
-      Store.updateInquiry(id, { status });
+    async function updateInquiryStatus(id, status) {
+      await Store.updateInquiry(id, { status });
       renderAll();
       showToast('Inquiry status updated');
     }
 
-    function deleteInquiryConfirm(id) {
+    async function deleteInquiryConfirm(id) {
       if (!confirm('Delete this inquiry?')) return;
-      Store.deleteInquiry(id);
+      await Store.deleteInquiry(id);
       renderAll();
       showToast('Inquiry deleted');
     }
@@ -1238,9 +1259,9 @@
     function openPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
     function closePromoModal() { document.getElementById('promo-modal').classList.add('hidden'); }
 
-    document.getElementById('promo-form').addEventListener('submit', (e) => {
+    document.getElementById('promo-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      Store.upsertPromo({
+      await Store.upsertPromo({
         code: document.getElementById('pm-code').value,
         type: document.getElementById('pm-type').value,
         value: parseFloat(document.getElementById('pm-value').value) || 10,
@@ -1250,19 +1271,19 @@
       closePromoModal();
       e.target.reset();
       renderAll();
-      showToast('Promo code created');
+      showToast('Promo code saved to MongoDB');
     });
 
-    function togglePromo(id) {
+    async function togglePromo(id) {
       const p = Store.getPromos().find(x => x.id === id);
       if (!p) return;
-      Store.upsertPromo({ id: p.id, active: !p.active });
+      await Store.upsertPromo({ id: p.id, active: !p.active });
       renderAll();
       showToast('Promo status updated');
     }
 
-    function deletePromoConfirm(id) {
-      Store.deletePromo(id);
+    async function deletePromoConfirm(id) {
+      await Store.deletePromo(id);
       renderAll();
       showToast('Promo code deleted');
     }
@@ -1277,23 +1298,21 @@
       document.getElementById('set-checkoutMode').value = s.checkoutMode || 'hybrid';
       document.getElementById('set-stripeLink').value = s.stripeLink || '';
       document.getElementById('set-paypalLink').value = s.paypalLink || '';
-      document.getElementById('set-adminPasscode').value = s.adminPasscode || 'nexus2026';
     }
 
-    document.getElementById('settings-form').addEventListener('submit', (e) => {
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      Store.updateSettings({
+      await Store.updateSettings({
         storeName: document.getElementById('set-storeName').value.trim(),
         currencySymbol: document.getElementById('set-currencySymbol').value,
         supportEmail: document.getElementById('set-supportEmail').value.trim(),
         whatsappNumber: document.getElementById('set-whatsappNumber').value.trim(),
         checkoutMode: document.getElementById('set-checkoutMode').value,
         stripeLink: document.getElementById('set-stripeLink').value.trim(),
-        paypalLink: document.getElementById('set-paypalLink').value.trim(),
-        adminPasscode: document.getElementById('set-adminPasscode').value.trim() || 'nexus2026'
+        paypalLink: document.getElementById('set-paypalLink').value.trim()
       });
       renderAll();
-      showToast('Store settings saved');
+      showToast('Store settings saved to MongoDB');
     });
 
     function downloadBackupJSON() {
@@ -1309,11 +1328,11 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
-          Store.importJSON(ev.target.result);
+          await Store.importJSON(ev.target.result);
           renderAll();
-          showToast('Database imported successfully');
+          showToast('Database imported into MongoDB');
         } catch (err) {
           alert('Invalid backup file: ' + err.message);
         }
@@ -1321,17 +1340,12 @@
       reader.readAsText(file);
     }
 
-    function confirmResetDemo() {
+    async function confirmResetDemo() {
       if (!confirm('Reset all products, orders, inquiries, and settings to demo defaults?')) return;
-      Store.resetDemoData();
+      await Store.resetDemoData();
       renderAll();
-      showToast('Demo data restored');
+      showToast('Demo data restored in MongoDB');
     }
-
-    // Live sync across tabs
-    window.addEventListener('storage', () => {
-      if (Store.isAdminAuthenticated()) renderAll();
-    });
 
     initAuth();
   </script>
