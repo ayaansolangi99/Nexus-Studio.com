@@ -722,9 +722,13 @@
           errEl.classList.remove('hidden');
         }
       } catch (err) {
-        errTxt.innerText = err.status === 401
-          ? 'Incorrect passcode. Please try again.'
-          : 'Cannot reach backend server. Run "npm start" and open http://localhost:3000/admin.html';
+        if (err.status === 401) {
+          errTxt.innerText = 'Incorrect passcode. Please try again.';
+        } else if (err.status) {
+          errTxt.innerText = err.message || `Server error (${err.status})`;
+        } else {
+          errTxt.innerText = 'Cannot reach backend API. Verify server/deployment is running.';
+        }
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;

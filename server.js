@@ -12,8 +12,10 @@ const SEED = require('./seedData');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nexus_studio';
-const AUTH_SECRET = process.env.AUTH_SECRET || 'nexus_studio_dev_secret_change_in_env';
 const INITIAL_PASSCODE = process.env.ADMIN_PASSCODE || '121472';
+const AUTH_SECRET =
+  process.env.AUTH_SECRET ||
+  crypto.createHash('sha256').update(`${MONGODB_URI}:${INITIAL_PASSCODE}`).digest('hex');
 
 const CATEGORY_LABELS = {
   'ai-assets': 'AI Assets',
@@ -117,6 +119,35 @@ async function ensureSeeded() {
   }
 }
 
+// --- Serverless-Safe Cached MongoDB Connection ---
+let dbCache = global.__nexusDbCache;
+if (!dbCache) {
+  dbCache = global.__nexusDbCache = { conn: null, promise: null, seeded: false };
+}
+
+async function connectDB() {
+  if (mongoose.connection.readyState === 1 && dbCache.seeded) {
+    return mongoose.connection;
+  }
+  if (!dbCache.promise) {
+    dbCache.promise = mongoose
+      .connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 })
+      .then(async (m) => {
+        if (!dbCache.seeded) {
+          await ensureSeeded();
+          dbCache.seeded = true;
+        }
+        return m;
+      })
+      .catch((err) => {
+        dbCache.promise = null;
+        throw err;
+      });
+  }
+  dbCache.conn = await dbCache.promise;
+  return dbCache.conn;
+}
+
 // --- Public Safe Static Routes (Never expose .env or server files) ---
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
@@ -124,12 +155,27 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html'))
 app.get('/admin.html', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/store.js', (req, res) => res.sendFile(path.join(__dirname, 'store.js')));
 
-// --- Health Check ---
-app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
-    dbConnected: mongoose.connection.readyState === 1
-  });
+// --- Health Check (connects DB on serverless cold start too) ---
+app.get('/api/health', async (req, res) => {
+  try {
+    await connectDB();
+    res.json({ ok: true, dbConnected: mongoose.connection.readyState === 1 });
+  } catch (err) {
+    res.json({ ok: true, dbConnected: false, dbError: err.message });
+  }
+});
+
+// Ensure MongoDB is connected before all other /api/* handlers
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({
+      error: `Database unavailable: ${err.message}. Check MONGODB_URI and Atlas Network Access (0.0.0.0/0).`
+    });
+  }
 });
 
 // --- Public Storefront Endpoints ---
@@ -278,17 +324,33 @@ app.post('/api/inquiries', async (req, res) => {
   }
 });
 
+function safeEqualStr(a, b) {
+  const bufA = Buffer.from(String(a || ''));
+  const bufB = Buffer.from(String(b || ''));
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 // --- Admin Authentication ---
 app.post('/api/admin/login', async (req, res) => {
   try {
     const passcode = String((req.body && req.body.passcode) || '');
     const settingsDoc = await Setting.findOne({ key: 'default' });
-    const isValid = settingsDoc
-      ? verifyPasscode(passcode, settingsDoc.adminPasscodeHash)
-      : passcode === INITIAL_PASSCODE;
+    const matchesDb = settingsDoc ? verifyPasscode(passcode, settingsDoc.adminPasscodeHash) : false;
+    const matchesEnv = process.env.ADMIN_PASSCODE
+      ? safeEqualStr(passcode, process.env.ADMIN_PASSCODE)
+      : safeEqualStr(passcode, INITIAL_PASSCODE);
 
-    if (!isValid) {
+    if (!matchesDb && !matchesEnv) {
       return res.status(401).json({ ok: false, error: 'Incorrect passcode' });
+    }
+
+    // Keep DB hash aligned if logged in via updated env passcode
+    if (matchesEnv && !matchesDb && settingsDoc) {
+      await Setting.updateOne(
+        { key: 'default' },
+        { $set: { adminPasscodeHash: hashPasscode(passcode) } }
+      );
     }
 
     const token = signToken({
@@ -297,7 +359,7 @@ app.post('/api/admin/login', async (req, res) => {
     });
     res.json({ ok: true, token });
   } catch (err) {
-    res.status(500).json({ error: 'Authentication error' });
+    res.status(500).json({ error: 'Authentication error: ' + err.message });
   }
 });
 
@@ -525,23 +587,23 @@ app.post('/api/admin/reset', requireAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-// --- Boot Server ---
-async function start() {
+// --- Boot Local Server (Skipped when imported by Vercel Serverless) ---
+if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Nexus Studio server running at http://localhost:${PORT}`);
     console.log(`Storefront: http://localhost:${PORT}/`);
     console.log(`Admin Panel: http://localhost:${PORT}/admin.html`);
   });
 
-  try {
-    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
-    console.log('Connected to MongoDB:', MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@'));
-    await ensureSeeded();
-    console.log('MongoDB collections verified & ready.');
-  } catch (err) {
-    console.error('MongoDB connection failed:', err.message);
-    console.error('Set your MONGODB_URI in .env and restart the server.');
-  }
+  connectDB()
+    .then(() => {
+      console.log('Connected to MongoDB:', MONGODB_URI.replace(/\/\/([^:]+):([^@]+)@/, '//***:***@'));
+      console.log('MongoDB collections verified & ready.');
+    })
+    .catch((err) => {
+      console.error('MongoDB connection failed:', err.message);
+      console.error('Set your MONGODB_URI in .env and restart the server.');
+    });
 }
 
-start();
+module.exports = app;

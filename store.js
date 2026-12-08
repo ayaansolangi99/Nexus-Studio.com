@@ -161,6 +161,8 @@
         body: JSON.stringify({ passcode })
       });
       if (res.ok && res.token) {
+        apiAvailable = true;
+        dbConnected = true;
         setToken(res.token);
         await this.refreshAdminDB();
         return true;
